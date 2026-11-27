@@ -7,10 +7,6 @@
     <title>Client Portal | DKB Anchor Security</title>
     <meta name="description" content="Client Dashboard for DKB Anchor Security Services.">
 
-    <!-- Basic Meta -->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    
     <!-- PWA Installation Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
@@ -58,9 +54,9 @@
         .btn-outline:hover { background: rgba(229, 62, 62, 0.2); border-color: var(--danger-color); color: var(--danger-color); }
         
         .btn-csv { background-color: #38A169; }
-        .btn-csv:hover:not(:disabled) { background-color: #2F855A; color: white;}
+        .btn-csv:hover:not(:disabled) { background-color: #2F855A; color: white; }
         .btn-pdf { background-color: #E53E3E; }
-        .btn-pdf:hover:not(:disabled) { background-color: #C53030; color: white;}
+        .btn-pdf:hover:not(:disabled) { background-color: #C53030; color: white; }
 
         /* LOGIN SCREEN */
         #login-container { display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; background: linear-gradient(135deg, var(--secondary-color), var(--primary-color)); justify-content: center; align-items: center; z-index: 10000; transition: opacity 0.3s ease; padding: 15px; }
@@ -161,15 +157,21 @@
         }
 
         /* COMPLAINT MODAL */
-.modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto; background-color: rgba(10, 37, 64, 0.8); backdrop-filter: blur(4px); padding: 20px; }
-.modal-content { background-color: var(--panel-bg); margin: 3% auto; padding: 25px; border-radius: 8px; width: 100%; max-width: 550px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border-top: 5px solid var(--accent-color); position: relative; animation: fadeIn 0.3s ease-in-out; }
-.close-modal { position: absolute; right: 20px; top: 15px; font-size: 26px; font-weight: bold; color: var(--gray-color); cursor: pointer; line-height: 1; }
-.close-modal:hover { color: var(--danger-color); }
-.modal-header { color: var(--primary-color); margin-bottom: 18px; font-size: 1.3rem; }
-.form-group select, .form-group textarea { width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--border-color); margin-top: 5px; outline: none; font-size: 0.95rem; font-family: inherit; background: #fff; color: var(--text-dark); }
-.form-group select:focus, .form-group textarea:focus { border-color: var(--accent-color); }
-.modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border-color); }
-    
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto; background-color: rgba(10, 37, 64, 0.8); backdrop-filter: blur(4px); padding: 20px; }
+        .modal-content { background-color: var(--panel-bg); margin: 3% auto; padding: 25px; border-radius: 8px; width: 100%; max-width: 550px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border-top: 5px solid var(--accent-color); position: relative; animation: fadeIn 0.3s ease-in-out; }
+        .close-modal { position: absolute; right: 20px; top: 15px; font-size: 26px; font-weight: bold; color: var(--gray-color); cursor: pointer; line-height: 1; }
+        .close-modal:hover { color: var(--danger-color); }
+        .modal-header { color: var(--primary-color); margin-bottom: 18px; font-size: 1.3rem; }
+        .form-group select, .form-group textarea { width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--border-color); margin-top: 5px; outline: none; font-size: 0.95rem; font-family: inherit; background: #fff; color: var(--text-dark); }
+        .form-group select:focus, .form-group textarea:focus { border-color: var(--accent-color); }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border-color); }
+
+        .supervisor-report td,
+        .supervisor-report td strong,
+        .supervisor-report td div {
+            color: var(--danger-color) !important;
+            font-weight: bold !important;
+        }
     </style>
 </head>
 <body>
@@ -221,7 +223,7 @@
             <button class="tab-btn" data-target="attendance"><i class="fa-solid fa-clipboard-user"></i> Attendance</button>
             <button class="tab-btn" data-target="patrols"><i class="fa-solid fa-route"></i> Patrol Logs</button>
             <button class="tab-btn" data-target="incidents"><i class="fa-solid fa-triangle-exclamation"></i> Incidents</button>
-             <button class="tab-btn" data-target="complaints"><i class="fa-solid fa-comment-dots"></i> Complaints</button>
+            <button class="tab-btn" data-target="complaints"><i class="fa-solid fa-comment-dots"></i> Complaints</button>
         </div>
 
         <!-- MAIN CONTENT -->
@@ -360,91 +362,103 @@
                 </div>
             </div>
 
-            
-    <!-- COMPLAINTS TAB -->
-<div id="complaints" class="tab-content">
-    <div class="panel">
-        <div class="panel-header">
-            <h2><i class="fa-solid fa-comment-dots"></i> Service Complaints &amp; Feedback</h2>
-            <div class="controls-group">
-                <button class="btn-primary btn-pdf" id="openComplaintModalBtn">
-                    <i class="fa-solid fa-plus"></i> Submit a Complaint
-                </button>
+            <!-- COMPLAINTS TAB -->
+            <div id="complaints" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-comment-dots"></i> Service Complaints &amp; Feedback</h2>
+                        <div class="controls-group">
+                            <button class="btn-primary btn-pdf" id="openComplaintModalBtn">
+                                <i class="fa-solid fa-plus"></i> Submit a Complaint
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="complaintsTable">
+                            <thead>
+                                <tr>
+                                    <th>Complaint ID</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Complaint Details</th>
+                                    <th>Status</th>
+                                    <th>Management Resolution</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div class="table-responsive">
-            <table class="data-table" id="complaintsTable">
-                <thead>
-                    <tr>
-                        <th>Complaint ID</th>
-                        <th>Date &amp; Time</th>
-                        <th>Category</th>
-                        <th>Priority</th>
-                        <th>Complaint Details</th>
-                        <th>Status</th>
-                        <th>Management Resolution</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
-    </div>
-</div>
 
         </main>
     </div>
 
-<!-- SUBMIT COMPLAINT MODAL -->
-<div id="complaintModal" class="modal">
-    <div class="modal-content">
-        <span class="close-modal" id="closeComplaintModal">&times;</span>
-        <h2 class="modal-header"><i class="fa-solid fa-comment-dots" style="color: var(--danger-color);"></i> Submit a Complaint</h2>
-        <form id="clientComplaintForm">
-            <div class="form-group" id="compSiteGroup" style="display: none;">
-                <label>Site / Location</label>
-                <input type="text" id="cCompSite" placeholder="Enter Site Name">
-            </div>
-            <div class="form-group">
-                <label>Category</label>
-                <select id="cCompCategory" required>
-                    <option value="" disabled selected>Select Category</option>
-                    <option value="Guard Conduct">Guard Conduct / Professionalism</option>
-                    <option value="Lateness / Absence">Lateness / Absence</option>
-                    <option value="Uniform / Appearance">Uniform / Appearance</option>
-                    <option value="Communication">Communication / Response</option>
-                    <option value="Billing / Invoicing">Billing / Invoicing</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Priority</label>
-                <select id="cCompPriority" required>
-                    <option value="Low">Low</option>
-                    <option value="Medium" selected>Medium</option>
-                    <option value="High">High</option>
-                    <option value="Urgent">Urgent</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Your Name / Contact</label>
-                <input type="text" id="cCompReporter" placeholder="Full Name or Phone" required>
-            </div>
-            <div class="form-group">
-                <label>Complaint Details</label>
-                <textarea id="cCompDescription" rows="4" placeholder="Please describe the issue in detail..." required></textarea>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-outline" id="cancelComplaintBtn" style="color: var(--text-dark); border-color: var(--border-color);">Cancel</button>
-                <button type="submit" class="btn-primary btn-pdf" id="submitComplaintBtn"><i class="fa-solid fa-paper-plane"></i> Submit Complaint</button>
-            </div>
-        </form>
+    <!-- SUBMIT COMPLAINT MODAL -->
+    <div id="complaintModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeComplaintModal">&times;</span>
+            <h2 class="modal-header"><i class="fa-solid fa-comment-dots" style="color: var(--danger-color);"></i> Submit a Complaint</h2>
+            <form id="clientComplaintForm">
+                <div class="form-group" id="compSiteGroup" style="display: none;">
+                    <label>Site / Location</label>
+                    <input type="text" id="cCompSite" placeholder="Enter Site Name">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="cCompCategory" required>
+                        <option value="" disabled selected>Select Category</option>
+                        <option value="Guard Conduct">Guard Conduct / Professionalism</option>
+                        <option value="Lateness / Absence">Lateness / Absence</option>
+                        <option value="Uniform / Appearance">Uniform / Appearance</option>
+                        <option value="Communication">Communication / Response</option>
+                        <option value="Billing / Invoicing">Billing / Invoicing</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select id="cCompPriority" required>
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                        <option value="Urgent">Urgent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Your Name / Contact</label>
+                    <input type="text" id="cCompReporter" placeholder="Full Name or Phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Complaint Details</label>
+                    <textarea id="cCompDescription" rows="4" placeholder="Please describe the issue in detail..." required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" id="cancelComplaintBtn" style="color: var(--text-dark); border-color: var(--border-color);">Cancel</button>
+                    <button type="submit" class="btn-primary btn-pdf" id="submitComplaintBtn"><i class="fa-solid fa-paper-plane"></i> Submit Complaint</button>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
 
     <!-- FIREBASE AND APP LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, query, where, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+        import {
+            initializeFirestore,
+            persistentLocalCache,
+            persistentMultipleTabManager,
+            collection,
+            onSnapshot,
+            query,
+            where,
+            getDocs,
+            doc,
+            setDoc,
+            orderBy,
+            limit
+        } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
 
         // FIREBASE CONFIGURATION
@@ -458,7 +472,11 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const firestore = getFirestore(app);
+        const firestore = initializeFirestore(app, {
+            localCache: persistentLocalCache({
+                tabManager: persistentMultipleTabManager()
+            })
+        });
         const auth = getAuth(app);
 
         // LOCAL STATE
@@ -466,6 +484,12 @@
         const db = { attendance: [], observations: [], incidents: [], employees: [], complaints: [] };
         let charts = { patrol: null, incident: null, attendance: null };
         let syncUnsubscribers = []; 
+        let renderTimer = null;
+
+        function scheduleRender() {
+            clearTimeout(renderTimer);
+            renderTimer = setTimeout(() => renderUI(), 100);
+        }
 
         // ==========================================
         // UI TAB SWITCHING & MOBILE HISTORY API
@@ -986,16 +1010,44 @@
 
         document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
-        // REAL-TIME DATA SYNC
+        // REAL-TIME DATA SYNC (WITH QUERY LIMITS & INDEXEDDB CACHE)
         function startSync() {
-            let empQuery = collection(firestore, "employees");
-            let obsQuery = collection(firestore, "observations");
-            let incQuery = collection(firestore, "incidents");
-            syncUnsubscribers.push(onSnapshot(collection(firestore, "complaints"), snap => {  db.complaints = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderUI();}));
-            syncUnsubscribers.push(onSnapshot(empQuery, snap => { db.employees = snap.docs.map(d => ({id: d.id, ...d.data()})); renderUI(); }));
-            syncUnsubscribers.push(onSnapshot(obsQuery, snap => { db.observations = snap.docs.map(d => ({id: d.id, ...d.data()})); renderUI(); }));
-            syncUnsubscribers.push(onSnapshot(incQuery, snap => { db.incidents = snap.docs.map(d => ({id: d.id, ...d.data()})); renderUI(); }));
-            syncUnsubscribers.push(onSnapshot(collection(firestore, "attendance"), snap => { db.attendance = snap.docs.map(d => ({id: d.id, ...d.data()})); renderUI(); }));
+            const cutoff = new Date();
+            cutoff.setDate(cutoff.getDate() - 60);
+            const cutoffDateStr = cutoff.toISOString().split('T')[0];
+
+            const site = window.clientProfile ? window.clientProfile.name : null;
+
+            const empQuery = site
+                ? query(collection(firestore, "employees"), where("dutyPost", "==", site))
+                : collection(firestore, "employees");
+
+            const obsQuery = query(
+                collection(firestore, "observations"),
+                orderBy("timestamp", "desc"),
+                limit(150)
+            );
+
+            const incQuery = query(
+                collection(firestore, "incidents"),
+                orderBy("timestamp", "desc"),
+                limit(150)
+            );
+
+            const attQuery = query(
+                collection(firestore, "attendance"),
+                where("date", ">=", cutoffDateStr)
+            );
+
+            const compQuery = site
+                ? query(collection(firestore, "complaints"), where("client", "==", site))
+                : collection(firestore, "complaints");
+
+            syncUnsubscribers.push(onSnapshot(compQuery, snap => { db.complaints = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }));
+            syncUnsubscribers.push(onSnapshot(empQuery, snap => { db.employees = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }));
+            syncUnsubscribers.push(onSnapshot(obsQuery, snap => { db.observations = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }));
+            syncUnsubscribers.push(onSnapshot(incQuery, snap => { db.incidents = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }));
+            syncUnsubscribers.push(onSnapshot(attQuery, snap => { db.attendance = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }));
         }
 
         function extractAvailableSites() {
@@ -1037,14 +1089,14 @@
             return `${m}/${d}`;
         }
 
-       function isSupervisorReport(record, personName) {
-    if (record.reporterRole === "Supervisor" || record.isSupervisor) return true;
-    const nameLower = (personName || "").trim().toLowerCase();
-    return (db.employees || []).some(e =>
-        e.role === "Supervisor" &&
-        ((record.empId && e.id === record.empId) || (e.name && e.name.trim().toLowerCase() === nameLower))
-    );
-}
+        function isSupervisorReport(record, personName) {
+            if (record.reporterRole === "Supervisor" || record.isSupervisor) return true;
+            const nameLower = (personName || "").trim().toLowerCase();
+            return (db.employees || []).some(e =>
+                e.role === "Supervisor" &&
+                ((record.empId && e.id === record.empId) || (e.name && e.name.trim().toLowerCase() === nameLower))
+            );
+        }
        
         function renderUI() {
             if (!window.clientProfile) extractAvailableSites();
@@ -1087,8 +1139,6 @@
                 const tr = document.createElement("tr");
                 tr.innerHTML = `<td>${attDate}</td><td><strong>${emp.name}</strong></td><td><span class="badge ${emp.shift === 'Day' ? 'info-badge' : 'danger-badge'}">${emp.shift || 'N/A'}</span></td><td style="font-family: monospace; font-weight:bold;">${timeIn}${photoIn}</td><td style="font-family: monospace; font-weight:bold;">${timeOut}${photoOut}</td><td>${coordsHtml}</td><td>${statusHtml}</td>`;
                 attBody.appendChild(tr);
-            
-            if (isSupervisorReport(obs, obs.observer)) tr.classList.add("supervisor-report");
             });
 
             // 2. RENDER PATROLS
@@ -1119,6 +1169,7 @@
 
                 const tr = document.createElement("tr");
                 tr.innerHTML = `<td>${exactDateTime}</td><td><strong>${obs.observer}</strong></td><td style="max-width:300px; line-height:1.4;">${obs.description}${photoHtml}</td><td><span class="badge ${statusClass}"><i class="fa-solid ${statusIcon}"></i> ${obs.status}</span></td>`;
+                if (isSupervisorReport(obs, obs.observer)) tr.classList.add("supervisor-report");
                 patBody.appendChild(tr);
             });
 
@@ -1151,39 +1202,38 @@
 
                 const tr = document.createElement("tr");
                 tr.innerHTML = `<td>${exactDateTime}</td><td><strong style="color:${catColor}">${inc.category}</strong></td><td style="max-width:300px; line-height:1.4;">${inc.description}${photoHtml}</td><td><span class="badge ${statusClass}">${inc.status}</span></td>`;
+                if (isSupervisorReport(inc, inc.reporter)) tr.classList.add("supervisor-report");
                 incBody.appendChild(tr);
-            if (isSupervisorReport(inc, inc.reporter)) tr.classList.add("supervisor-report");
-            
             });
 
             // 3b. RENDER COMPLAINTS
-const compBody = document.querySelector("#complaintsTable tbody");
-if (compBody) {
-    compBody.innerHTML = '';
-    const siteComplaints = db.complaints
-        .filter(c => activeSite === "All" || (c.client && c.client.trim().toLowerCase() === activeSite.toLowerCase()))
-        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            const compBody = document.querySelector("#complaintsTable tbody");
+            if (compBody) {
+                compBody.innerHTML = '';
+                const siteComplaints = db.complaints
+                    .filter(c => activeSite === "All" || (c.client && c.client.trim().toLowerCase() === activeSite.toLowerCase()))
+                    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
-    if (siteComplaints.length === 0) {
-        compBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--gray-color); padding:20px;">No complaints submitted yet.</td></tr>`;
-    } else {
-        siteComplaints.forEach(comp => {
-            const statusClass = (comp.status === 'Resolved' || comp.status === 'Closed') ? 'success-badge' : (comp.status === 'In Progress' ? 'warning-badge' : 'danger-badge');
-            const prioClass = (comp.priority === 'Urgent' || comp.priority === 'High') ? 'danger-badge' : (comp.priority === 'Medium' ? 'warning-badge' : 'info-badge');
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td><strong>${comp.id}</strong></td>
-                <td>${forceDateTime24(comp.date)}</td>
-                <td>${comp.category}</td>
-                <td><span class="badge ${prioClass}">${comp.priority}</span></td>
-                <td style="max-width:280px; line-height:1.4;">${comp.description}</td>
-                <td><span class="badge ${statusClass}">${comp.status}</span></td>
-                <td style="max-width:250px; color:var(--gray-color);">${comp.resolution || '<em>Pending management review</em>'}</td>
-            `;
-            compBody.appendChild(tr);
-        });
-    }
-}
+                if (siteComplaints.length === 0) {
+                    compBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--gray-color); padding:20px;">No complaints submitted yet.</td></tr>`;
+                } else {
+                    siteComplaints.forEach(comp => {
+                        const statusClass = (comp.status === 'Resolved' || comp.status === 'Closed') ? 'success-badge' : (comp.status === 'In Progress' ? 'warning-badge' : 'danger-badge');
+                        const prioClass = (comp.priority === 'Urgent' || comp.priority === 'High') ? 'danger-badge' : (comp.priority === 'Medium' ? 'warning-badge' : 'info-badge');
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td><strong>${comp.id}</strong></td>
+                            <td>${forceDateTime24(comp.date)}</td>
+                            <td>${comp.category}</td>
+                            <td><span class="badge ${prioClass}">${comp.priority}</span></td>
+                            <td style="max-width:280px; line-height:1.4;">${comp.description}</td>
+                            <td><span class="badge ${statusClass}">${comp.status}</span></td>
+                            <td style="max-width:250px; color:var(--gray-color);">${comp.resolution || '<em>Pending management review</em>'}</td>
+                        `;
+                        compBody.appendChild(tr);
+                    });
+                }
+            }
 
             // 4. UPDATE STATS
             document.getElementById('statGuards').innerText = todayGuards;
@@ -1234,14 +1284,22 @@ if (compBody) {
                 options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
             });
 
-            // Chart 3: Attendance
-            let attCounts = new Array(7).fill(0);
-            db.employees.forEach(emp => {
-                if(activeSite !== "All" && emp.dutyPost !== activeSite) return;
-                past7Days.forEach((dateStr, index) => {
-                    const hasLog = db.attendance.some(log => log.date === dateStr && log.empId === emp.id);
-                    if(hasLog) attCounts[index]++;
-                });
+            // Chart 3: Attendance (O(N) single-pass lookup)
+            const validEmpIds = new Set(
+                db.employees
+                    .filter(emp => activeSite === "All" || emp.dutyPost === activeSite)
+                    .map(emp => emp.id)
+            );
+            const attCounts = new Array(7).fill(0);
+            const seenPerDay = Array.from({ length: 7 }, () => new Set());
+
+            db.attendance.forEach(log => {
+                if (!validEmpIds.has(log.empId)) return;
+                const idx = past7Days.indexOf(log.date);
+                if (idx !== -1 && !seenPerDay[idx].has(log.empId)) {
+                    seenPerDay[idx].add(log.empId);
+                    attCounts[idx]++;
+                }
             });
 
             if(charts.attendance) charts.attendance.destroy();
@@ -1255,82 +1313,80 @@ if (compBody) {
             });
         }
 
-           // ==========================================
-// CLIENT COMPLAINT SUBMISSION -> MAIN SYSTEM
-// ==========================================
-const complaintModal = document.getElementById('complaintModal');
+        // ==========================================
+        // CLIENT COMPLAINT SUBMISSION -> MAIN SYSTEM
+        // ==========================================
+        const complaintModal = document.getElementById('complaintModal');
 
-document.getElementById('openComplaintModalBtn').addEventListener('click', () => {
-    document.getElementById('clientComplaintForm').reset();
+        document.getElementById('openComplaintModalBtn').addEventListener('click', () => {
+            document.getElementById('clientComplaintForm').reset();
 
-    if (window.clientProfile) {
-        document.getElementById('cCompReporter').value = window.clientProfile.contactPerson || '';
-        document.getElementById('compSiteGroup').style.display = 'none';
-        document.getElementById('cCompSite').required = false;
-    } else {
-        const selectedSite = document.getElementById('siteFilter').value;
-        document.getElementById('compSiteGroup').style.display = 'block';
-        document.getElementById('cCompSite').required = true;
-        document.getElementById('cCompSite').value = selectedSite !== 'All' ? selectedSite : '';
-    }
-    complaintModal.style.display = 'block';
-});
+            if (window.clientProfile) {
+                document.getElementById('cCompReporter').value = window.clientProfile.contactPerson || '';
+                document.getElementById('compSiteGroup').style.display = 'none';
+                document.getElementById('cCompSite').required = false;
+            } else {
+                const selectedSite = document.getElementById('siteFilter').value;
+                document.getElementById('compSiteGroup').style.display = 'block';
+                document.getElementById('cCompSite').required = true;
+                document.getElementById('cCompSite').value = selectedSite !== 'All' ? selectedSite : '';
+            }
+            complaintModal.style.display = 'block';
+        });
 
-const closeCompModal = () => { complaintModal.style.display = 'none'; };
-document.getElementById('closeComplaintModal').addEventListener('click', closeCompModal);
-document.getElementById('cancelComplaintBtn').addEventListener('click', closeCompModal);
-window.addEventListener('click', (e) => { if (e.target === complaintModal) closeCompModal(); });
+        const closeCompModal = () => { complaintModal.style.display = 'none'; };
+        document.getElementById('closeComplaintModal').addEventListener('click', closeCompModal);
+        document.getElementById('cancelComplaintBtn').addEventListener('click', closeCompModal);
+        window.addEventListener('click', (e) => { if (e.target === complaintModal) closeCompModal(); });
 
-document.getElementById('clientComplaintForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('submitComplaintBtn');
-    const originalHtml = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+        document.getElementById('clientComplaintForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitComplaintBtn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
 
-    try {
-        const now = new Date();
-        const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-        const siteName = window.clientProfile
-            ? window.clientProfile.name
-            : (document.getElementById('cCompSite').value.trim() || document.getElementById('siteFilter').value);
+            try {
+                const now = new Date();
+                const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                const siteName = window.clientProfile
+                    ? window.clientProfile.name
+                    : (document.getElementById('cCompSite').value.trim() || document.getElementById('siteFilter').value);
 
-        const compId = "CMP-" + Date.now().toString().slice(-6);
-        const payload = {
-            id: compId,
-            date: localIso,
-            client: siteName,
-            category: document.getElementById('cCompCategory').value,
-            priority: document.getElementById('cCompPriority').value,
-            reporter: document.getElementById('cCompReporter').value.trim(),
-            status: "Open",
-            description: document.getElementById('cCompDescription').value.trim(),
-            resolution: "",
-            timestamp: Date.now()
-        };
+                const compId = "CMP-" + Date.now().toString().slice(-6);
+                const payload = {
+                    id: compId,
+                    date: localIso,
+                    client: siteName,
+                    category: document.getElementById('cCompCategory').value,
+                    priority: document.getElementById('cCompPriority').value,
+                    reporter: document.getElementById('cCompReporter').value.trim(),
+                    status: "Open",
+                    description: document.getElementById('cCompDescription').value.trim(),
+                    resolution: "",
+                    timestamp: Date.now()
+                };
 
-        await setDoc(doc(firestore, "complaints", compId), payload);
-        closeCompModal();
-        alert(`Complaint ${compId} submitted. DKB Anchor management has been notified.`);
-    } catch (err) {
-        console.error("Complaint submission failed:", err);
-        alert("Failed to submit complaint: " + err.message);
-    } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHtml;
-    }
-});
-
+                await setDoc(doc(firestore, "complaints", compId), payload);
+                closeCompModal();
+                alert(`Complaint ${compId} submitted. DKB Anchor management has been notified.`);
+            } catch (err) {
+                console.error("Complaint submission failed:", err);
+                alert("Failed to submit complaint: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        });
     </script>
     <script>
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js')
-                .then((reg) => console.log('Service Worker registered:', reg.scope))
-                .catch((err) => console.log('Service Worker registration failed:', err));
-        });
-    }
-
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((reg) => console.log('Service Worker registered:', reg.scope))
+                    .catch((err) => console.log('Service Worker registration failed:', err));
+            });
+        }
     </script>
 </body>
 </html>
