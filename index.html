@@ -1037,6 +1037,15 @@
             return `${m}/${d}`;
         }
 
+       function isSupervisorReport(record, personName) {
+    if (record.reporterRole === "Supervisor" || record.isSupervisor) return true;
+    const nameLower = (personName || "").trim().toLowerCase();
+    return (db.employees || []).some(e =>
+        e.role === "Supervisor" &&
+        ((record.empId && e.id === record.empId) || (e.name && e.name.trim().toLowerCase() === nameLower))
+    );
+}
+       
         function renderUI() {
             if (!window.clientProfile) extractAvailableSites();
             
@@ -1078,6 +1087,8 @@
                 const tr = document.createElement("tr");
                 tr.innerHTML = `<td>${attDate}</td><td><strong>${emp.name}</strong></td><td><span class="badge ${emp.shift === 'Day' ? 'info-badge' : 'danger-badge'}">${emp.shift || 'N/A'}</span></td><td style="font-family: monospace; font-weight:bold;">${timeIn}${photoIn}</td><td style="font-family: monospace; font-weight:bold;">${timeOut}${photoOut}</td><td>${coordsHtml}</td><td>${statusHtml}</td>`;
                 attBody.appendChild(tr);
+            
+            if (isSupervisorReport(obs, obs.observer)) tr.classList.add("supervisor-report");
             });
 
             // 2. RENDER PATROLS
@@ -1141,6 +1152,8 @@
                 const tr = document.createElement("tr");
                 tr.innerHTML = `<td>${exactDateTime}</td><td><strong style="color:${catColor}">${inc.category}</strong></td><td style="max-width:300px; line-height:1.4;">${inc.description}${photoHtml}</td><td><span class="badge ${statusClass}">${inc.status}</span></td>`;
                 incBody.appendChild(tr);
+            if (isSupervisorReport(inc, inc.reporter)) tr.classList.add("supervisor-report");
+            
             });
 
             // 3b. RENDER COMPLAINTS
