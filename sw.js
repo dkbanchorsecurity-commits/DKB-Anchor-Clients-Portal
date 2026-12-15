@@ -1,49 +1,73 @@
-const CACHE_NAME = 'dkb-anchor-v1';
-const ASSETS = [
+const CACHE_NAME = 'dkb-client-portal-v1';
+const STATIC_ASSETS = [
+    './',
     './index.html',
-    './logo.png',
-    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-    'https://cdn.jsdelivr.net/npm/chart.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'
+    './manifest.json',
+    './logo.png'
 ];
 
-// Install: Cache core assets
+// Install immediately without waiting for old tabs/PWAs to close
 self.addEventListener('install', (event) => {
+    self.skipWaiting();
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(ASSETS);
-        })
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
     );
 });
 
-// Activate: Remove old caches
+// Clean old caches and take control of all open clients immediately
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        caches.keys().then((keys) => {
-            return Promise.all(
-                keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-            );
-        })
+        caches.keys()
+            .then((keys) =>
+                Promise.all(
+                    keys
+                        .filter((key) => key !== CACHE_NAME)
+                        .map((key) => caches.delete(key))
+                )
+            )
+            .then(() => self.clients.claim())
     );
 });
 
-// Fetch: Serve from cache, fallback to network
+// Network-First for HTML navigations; Stale-While-Revalidate for local static assets
 self.addEventListener('fetch', (event) => {
-    // Only handle GET requests
-    if (event.request.method !== 'GET') return;
+    const req = event.request;
+    if (req.method !== 'GET') return;
+
+    const url = new URL(req.url);
+    // Let Firebase / external CDNs handle their own caching
+    if (url.origin !== self.location.origin) return;
+
+    const isHtmlNavigation =
+        req.mode === 'navigate' ||
+        (req.headers.get('accept') || '').includes('text/html');
+
+    if (isHtmlNavigation) {
+        event.respondWith(
+            fetch(req)
+                .then((networkRes) => {
+                    const copy = networkRes.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+                    return networkRes;
+                })
+                .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+        );
+        return;
+    }
 
     event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
-            return cachedResponse || fetch(event.request).then((networkResponse) => {
-                // Dynamically cache non-core assets if needed
-                return caches.open(CACHE_NAME).then((cache) => {
-                    cache.put(event.request, networkResponse.clone());
-                    return networkResponse;
-                });
-            });
-        }).catch(() => {
-            // Optional: Serve a custom offline page if both cache and network fail
-            console.log('App is offline');
+        caches.match(req).then((cached) => {
+            const networkFetch = fetch(req)
+                .then((networkRes) => {
+                    if (networkRes && networkRes.status === 200) {
+                        const copy = networkRes.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+                    }
+                    return networkRes;
+                })
+                .catch(() => cached);
+
+            return cached || networkFetch;
         })
     );
 });
