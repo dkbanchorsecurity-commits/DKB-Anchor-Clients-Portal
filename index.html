@@ -46,6 +46,26 @@
         /* Mobile Viewport Fix */
         body { background-color: var(--bg-light); color: var(--text-dark); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 
+        /* GLOBAL SPINNER */
+        #global-loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh;
+            background: var(--primary-color);
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 10001; color: var(--accent-color);
+            transition: opacity 0.3s ease;
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 4px solid rgba(212, 175, 55, 0.2);
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        @keyframes spin { 
+            to { transform: rotate(360deg); } 
+        }
+
         /* BUTTONS */
         .btn-primary { background-color: var(--primary-color); color: var(--text-light); border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.9rem; transition: background 0.3s; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
         .btn-primary:hover:not(:disabled) { background-color: var(--accent-color); color: var(--primary-color); }
@@ -64,9 +84,10 @@
         .login-box h2 { color: var(--primary-color); margin-bottom: 5px; font-size: 1.5rem; }
         .login-box p { color: var(--gray-color); margin-bottom: 25px; font-size: 0.9rem; }
         .form-group { text-align: left; margin-bottom: 15px; }
-        .form-group label { color: var(--primary-color); font-weight: bold; font-size: 0.85rem; }
-        .form-group input { width: 100%; padding: 12px 10px; border-radius: 4px; border: 1px solid var(--border-color); margin-top: 5px; outline: none; font-size: 1rem; }
-        .form-group input:focus { border-color: var(--accent-color); }
+        .form-group label { color: var(--primary-color); font-weight: bold; font-size: 0.85rem; display: block; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 11px 12px; border-radius: 4px; border: 1px solid var(--border-color); margin-top: 5px; outline: none; font-size: 0.95rem; background: #fff; color: var(--text-dark); }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent-color); }
+        .form-group input[readonly] { background-color: var(--bg-light); color: var(--gray-color); font-weight: 600; cursor: not-allowed; }
 
         /* HEADER */
         #app-container { display: none; width: 100%; height: 100%; flex-direction: column; animation: fadeIn 0.4s ease-out; }
@@ -112,8 +133,17 @@
 
         .table-responsive { width: 100%; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 4px; -webkit-overflow-scrolling: touch; }
         .data-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; min-width: 800px; }
-        .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: top; }
         .data-table th { background-color: var(--primary-color); color: var(--accent-color); position: sticky; top: 0; font-weight: 600; white-space: nowrap; }
+        .empty-cell { text-align: center !important; color: var(--gray-color); padding: 24px !important; font-style: italic; }
+
+        /* FEEDBACK FORM GRID & RESPONSE CALLOUT */
+        .feedback-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+        .alert-banner { padding: 12px 15px; border-radius: 4px; font-size: 0.9rem; font-weight: 600; margin-top: 15px; display: none; align-items: center; gap: 10px; }
+        .alert-success { background: rgba(56, 161, 105, 0.12); color: var(--success-color); border: 1px solid var(--success-color); }
+        .alert-danger { background: rgba(229, 62, 62, 0.12); color: var(--danger-color); border: 1px solid var(--danger-color); }
+        .admin-reply-box { margin-top: 8px; padding: 10px 12px; background: var(--bg-light); border-left: 3px solid var(--accent-color); border-radius: 4px; font-size: 0.85rem; color: var(--primary-color); }
+        .admin-reply-box strong { display: block; margin-bottom: 3px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.4px; }
         
         /* BADGES */
         .badge { padding: 5px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -155,26 +185,15 @@
         @media (max-width: 480px) {
             .dashboard-cards { grid-template-columns: 1fr; }
         }
-
-        /* COMPLAINT MODAL */
-        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow-y: auto; background-color: rgba(10, 37, 64, 0.8); backdrop-filter: blur(4px); padding: 20px; }
-        .modal-content { background-color: var(--panel-bg); margin: 3% auto; padding: 25px; border-radius: 8px; width: 100%; max-width: 550px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border-top: 5px solid var(--accent-color); position: relative; animation: fadeIn 0.3s ease-in-out; }
-        .close-modal { position: absolute; right: 20px; top: 15px; font-size: 26px; font-weight: bold; color: var(--gray-color); cursor: pointer; line-height: 1; }
-        .close-modal:hover { color: var(--danger-color); }
-        .modal-header { color: var(--primary-color); margin-bottom: 18px; font-size: 1.3rem; }
-        .form-group select, .form-group textarea { width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--border-color); margin-top: 5px; outline: none; font-size: 0.95rem; font-family: inherit; background: #fff; color: var(--text-dark); }
-        .form-group select:focus, .form-group textarea:focus { border-color: var(--accent-color); }
-        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border-color); }
-
-        .supervisor-report td,
-        .supervisor-report td strong,
-        .supervisor-report td div {
-            color: var(--danger-color) !important;
-            font-weight: bold !important;
-        }
     </style>
 </head>
 <body>
+
+    <!-- GLOBAL LOADING SPINNER -->
+    <div id="global-loader">
+        <div class="spinner"></div>
+        <p>Syncing Secure Data...</p>
+    </div>
 
     <!-- LOGIN SCREEN -->
     <div id="login-container">
@@ -223,7 +242,7 @@
             <button class="tab-btn" data-target="attendance"><i class="fa-solid fa-clipboard-user"></i> Attendance</button>
             <button class="tab-btn" data-target="patrols"><i class="fa-solid fa-route"></i> Patrol Logs</button>
             <button class="tab-btn" data-target="incidents"><i class="fa-solid fa-triangle-exclamation"></i> Incidents</button>
-            <button class="tab-btn" data-target="complaints"><i class="fa-solid fa-comment-dots"></i> Complaints</button>
+            <button class="tab-btn" data-target="feedback"><i class="fa-solid fa-comment-dots"></i> Feedback &amp; Complaints</button>
         </div>
 
         <!-- MAIN CONTENT -->
@@ -362,28 +381,86 @@
                 </div>
             </div>
 
-            <!-- COMPLAINTS TAB -->
-            <div id="complaints" class="tab-content">
+            <!-- FEEDBACK & COMPLAINTS TAB -->
+            <div id="feedback" class="tab-content">
                 <div class="panel">
                     <div class="panel-header">
-                        <h2><i class="fa-solid fa-comment-dots"></i> Service Complaints &amp; Feedback</h2>
+                        <h2><i class="fa-solid fa-paper-plane"></i> Submit Complaint or Service Feedback</h2>
+                    </div>
+                    <form id="feedbackForm">
+                        <div class="feedback-grid">
+                            <div class="form-group">
+                                <label for="feedbackSiteInput">Site / Location</label>
+                                <input type="text" id="feedbackSiteInput" readonly style="display: none;">
+                                <select id="feedbackSiteSelect" style="display: none;"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="feedbackType">Submission Type</label>
+                                <select id="feedbackType" required>
+                                    <option value="Complaint">Service Complaint</option>
+                                    <option value="General Feedback">General Feedback</option>
+                                    <option value="Service Request">Operational / Guard Request</option>
+                                    <option value="Commendation">Guard Commendation</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="feedbackPriority">Priority Level</label>
+                                <select id="feedbackPriority" required>
+                                    <option value="Normal">Normal</option>
+                                    <option value="High">High</option>
+                                    <option value="Urgent">Urgent (Immediate Attention)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="feedbackSubject">Subject / Guard Name (Optional)</label>
+                            <input type="text" id="feedbackSubject" placeholder="e.g., Night Shift Handover Delay or Guard Commendation" maxlength="120">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="feedbackMessage">Details</label>
+                            <textarea id="feedbackMessage" rows="4" required placeholder="Describe your complaint, operational request, or feedback in detail..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="submitFeedbackBtn" style="padding: 11px 22px;">
+                            <i class="fa-solid fa-paper-plane"></i> Submit to DKB Management
+                        </button>
+
+                        <div id="feedbackSuccessMsg" class="alert-banner alert-success">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Your submission has been logged and routed to DKB Anchor Security management.</span>
+                        </div>
+                        <div id="feedbackErrorMsg" class="alert-banner alert-danger">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span id="feedbackErrorText">Unable to submit feedback. Please try again.</span>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-clock-rotate-left"></i> Submitted Feedback &amp; Complaints History</h2>
                         <div class="controls-group">
-                            <button class="btn-primary btn-pdf" id="openComplaintModalBtn">
-                                <i class="fa-solid fa-plus"></i> Submit a Complaint
-                            </button>
+                            <select class="search-input" id="feedbackTypeFilter" style="min-width: auto; width: auto;">
+                                <option value="All">All Types</option>
+                                <option value="Complaint">Service Complaints</option>
+                                <option value="General Feedback">General Feedback</option>
+                                <option value="Service Request">Operational Requests</option>
+                                <option value="Commendation">Guard Commendations</option>
+                            </select>
+                            <button class="btn-primary btn-csv" id="exportFeedbackCsvBtn"><i class="fa-solid fa-file-csv"></i> CSV</button>
+                            <button class="btn-primary btn-pdf" id="exportFeedbackPdfBtn"><i class="fa-solid fa-file-pdf"></i> PDF</button>
                         </div>
                     </div>
                     <div class="table-responsive">
-                        <table class="data-table" id="complaintsTable">
+                        <table class="data-table" id="feedbackTable">
                             <thead>
                                 <tr>
-                                    <th>Complaint ID</th>
-                                    <th>Date &amp; Time</th>
-                                    <th>Category</th>
-                                    <th>Priority</th>
-                                    <th>Complaint Details</th>
-                                    <th>Status</th>
-                                    <th>Management Resolution</th>
+                                    <th>Date and Time</th>
+                                    <th>Type &amp; Priority</th>
+                                    <th>Subject &amp; Details</th>
+                                    <th>DKB Resolution Status</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -395,70 +472,10 @@
         </main>
     </div>
 
-    <!-- SUBMIT COMPLAINT MODAL -->
-    <div id="complaintModal" class="modal">
-        <div class="modal-content">
-            <span class="close-modal" id="closeComplaintModal">&times;</span>
-            <h2 class="modal-header"><i class="fa-solid fa-comment-dots" style="color: var(--danger-color);"></i> Submit a Complaint</h2>
-            <form id="clientComplaintForm">
-                <div class="form-group" id="compSiteGroup" style="display: none;">
-                    <label>Site / Location</label>
-                    <input type="text" id="cCompSite" placeholder="Enter Site Name">
-                </div>
-                <div class="form-group">
-                    <label>Category</label>
-                    <select id="cCompCategory" required>
-                        <option value="" disabled selected>Select Category</option>
-                        <option value="Guard Conduct">Guard Conduct / Professionalism</option>
-                        <option value="Lateness / Absence">Lateness / Absence</option>
-                        <option value="Uniform / Appearance">Uniform / Appearance</option>
-                        <option value="Communication">Communication / Response</option>
-                        <option value="Billing / Invoicing">Billing / Invoicing</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Priority</label>
-                    <select id="cCompPriority" required>
-                        <option value="Low">Low</option>
-                        <option value="Medium" selected>Medium</option>
-                        <option value="High">High</option>
-                        <option value="Urgent">Urgent</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Your Name / Contact</label>
-                    <input type="text" id="cCompReporter" placeholder="Full Name or Phone" required>
-                </div>
-                <div class="form-group">
-                    <label>Complaint Details</label>
-                    <textarea id="cCompDescription" rows="4" placeholder="Please describe the issue in detail..." required></textarea>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-outline" id="cancelComplaintBtn" style="color: var(--text-dark); border-color: var(--border-color);">Cancel</button>
-                    <button type="submit" class="btn-primary btn-pdf" id="submitComplaintBtn"><i class="fa-solid fa-paper-plane"></i> Submit Complaint</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- FIREBASE AND APP LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
-        import {
-            initializeFirestore,
-            persistentLocalCache,
-            persistentMultipleTabManager,
-            collection,
-            onSnapshot,
-            query,
-            where,
-            getDocs,
-            doc,
-            setDoc,
-            orderBy,
-            limit
-        } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+        import { initializeFirestore, persistentLocalCache, collection, onSnapshot, query, where, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
 
         // FIREBASE CONFIGURATION
@@ -473,22 +490,79 @@
 
         const app = initializeApp(firebaseConfig);
         const firestore = initializeFirestore(app, {
-            localCache: persistentLocalCache({
-                tabManager: persistentMultipleTabManager()
-            })
+            localCache: persistentLocalCache()
         });
         const auth = getAuth(app);
 
         // LOCAL STATE
         window.clientProfile = null; 
-        const db = { attendance: [], observations: [], incidents: [], employees: [], complaints: [] };
+        const db = { attendance: [], observations: [], incidents: [], employees: [], feedback: [] };
+        const fetchedHistoricalMonths = new Set();
         let charts = { patrol: null, incident: null, attendance: null };
         let syncUnsubscribers = []; 
-        let renderTimer = null;
 
-        function scheduleRender() {
-            clearTimeout(renderTimer);
-            renderTimer = setTimeout(() => renderUI(), 100);
+        // ==========================================
+        // SECURITY & DATE HELPERS
+        // ==========================================
+        function escapeHtml(val) {
+            if (val === null || val === undefined) return "";
+            return String(val)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function getLocalDateStr(d = new Date()) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getLocalMonthStr(d = new Date()) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            return `${year}-${month}`;
+        }
+
+        function getRecordYmd(val) {
+            if (!val) return "";
+            if (typeof val === 'string') {
+                const trimmed = val.trim();
+                if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) return trimmed.slice(0, 10);
+            }
+            const d = typeof val.toDate === 'function' ? val.toDate() : new Date(val);
+            if (d && !isNaN(d.getTime())) return getLocalDateStr(d);
+            return "";
+        }
+
+        function getRecordYm(val) {
+            const ymd = getRecordYmd(val);
+            return ymd ? ymd.slice(0, 7) : "";
+        }
+
+        function getSortTime(item) {
+            if (typeof item.timestamp === 'number' && !isNaN(item.timestamp)) return item.timestamp;
+            if (item.timestamp && typeof item.timestamp.toMillis === 'function') return item.timestamp.toMillis();
+            const d = item.date && typeof item.date.toDate === 'function' ? item.date.toDate() : new Date(item.date);
+            return d && !isNaN(d.getTime()) ? d.getTime() : 0;
+        }
+
+        // DEBOUNCE AND LOADER LOGIC
+        let renderTimeout = null;
+        function debouncedRenderUI() {
+            if (renderTimeout) clearTimeout(renderTimeout);
+            renderTimeout = setTimeout(() => {
+                renderUI();
+                
+                const loader = document.getElementById('global-loader');
+                if (loader.style.display !== 'none') {
+                    loader.style.opacity = '0';
+                    setTimeout(() => { loader.style.display = 'none'; }, 300);
+                }
+            }, 100);
         }
 
         // ==========================================
@@ -523,7 +597,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             const hash = window.location.hash.replace('#', '');
-            const validTabs = ['dashboard', 'attendance', 'patrols', 'incidents', 'complaints'];
+            const validTabs = ['dashboard', 'attendance', 'patrols', 'incidents', 'feedback'];
             const startTab = validTabs.includes(hash) ? hash : 'dashboard';
             
             history.replaceState({ tab: startTab }, '', '#' + startTab);
@@ -537,31 +611,139 @@
                 window.switchTab('dashboard', true);
             }
         });
-        // ==========================================
+
+        // ON-DEMAND HISTORICAL FETCH FOR OLDER MONTHS
+        async function ensureHistoricalMonth(collectionName, monthStr) {
+            if (!monthStr) return;
+            const key = `${collectionName}:${monthStr}`;
+            if (fetchedHistoricalMonths.has(key)) return;
+            fetchedHistoricalMonths.add(key);
+
+            const [year, month] = monthStr.split('-').map(Number);
+            if (!year || !month) return;
+
+            const startYmd = `${year}-${String(month).padStart(2, '0')}-01`;
+            const nextMonthDate = new Date(year, month, 1);
+            const endYmd = getLocalDateStr(nextMonthDate);
+
+            try {
+                const startBound = collectionName === 'attendance' ? startYmd : new Date(year, month - 1, 1).toISOString();
+                const endBound = collectionName === 'attendance' ? endYmd : nextMonthDate.toISOString();
+
+                const q = query(
+                    collection(firestore, collectionName),
+                    where("date", ">=", startBound),
+                    where("date", "<", endBound)
+                );
+                const snap = await getDocs(q);
+                const existingMap = new Map(db[collectionName].map(item => [item.id, item]));
+                snap.docs.forEach(d => existingMap.set(d.id, { id: d.id, ...d.data() }));
+                db[collectionName] = Array.from(existingMap.values());
+            } catch (err) {
+                console.warn(`Historical fetch skipped for ${key}:`, err);
+            }
+        }
 
         // FILTERS SETUP
-        const currentMonthStr = new Date().toISOString().slice(0, 7);
+        const currentMonthStr = getLocalMonthStr();
 
-        document.getElementById('attendanceDate').value = new Date().toISOString().split('T')[0];
-        document.getElementById('attendanceDate').addEventListener('change', renderUI);
+        document.getElementById('attendanceDate').value = getLocalDateStr();
+        document.getElementById('attendanceDate').addEventListener('change', async (e) => {
+            const val = e.target.value;
+            if (val) await ensureHistoricalMonth('attendance', val.slice(0, 7));
+            debouncedRenderUI();
+        });
         
         document.getElementById('attendanceMonthExport').value = currentMonthStr;
+        document.getElementById('attendanceMonthExport').addEventListener('change', async (e) => {
+            await ensureHistoricalMonth('attendance', e.target.value);
+        });
         
-        document.getElementById('siteFilter').addEventListener('change', renderUI);
+        document.getElementById('siteFilter').addEventListener('change', debouncedRenderUI);
         
         document.getElementById('patrolMonthFilter').value = currentMonthStr;
-        document.getElementById('patrolMonthFilter').addEventListener('change', renderUI);
+        document.getElementById('patrolMonthFilter').addEventListener('change', async (e) => {
+            await ensureHistoricalMonth('observations', e.target.value);
+            debouncedRenderUI();
+        });
 
         document.getElementById('incidentMonthFilter').value = currentMonthStr;
-        document.getElementById('incidentMonthFilter').addEventListener('change', renderUI);
+        document.getElementById('incidentMonthFilter').addEventListener('change', async (e) => {
+            await ensureHistoricalMonth('incidents', e.target.value);
+            debouncedRenderUI();
+        });
 
-        document.getElementById('incidentCategoryFilter').addEventListener('change', renderUI);
+        document.getElementById('incidentCategoryFilter').addEventListener('change', debouncedRenderUI);
+        document.getElementById('patrolSearch').addEventListener('input', debouncedRenderUI);
+        document.getElementById('feedbackTypeFilter').addEventListener('change', debouncedRenderUI);
 
-        document.getElementById('patrolSearch').addEventListener("keyup", function() { 
-            const filter = this.value.toLowerCase(); 
-            document.querySelectorAll(`#patrolsTable tbody tr`).forEach(row => { 
-                row.style.display = row.innerText.toLowerCase().includes(filter) ? "" : "none"; 
-            }); 
+        // FEEDBACK FORM SUBMISSION
+        document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitFeedbackBtn');
+            const successBanner = document.getElementById('feedbackSuccessMsg');
+            const errorBanner = document.getElementById('feedbackErrorMsg');
+            const errorText = document.getElementById('feedbackErrorText');
+
+            successBanner.style.display = 'none';
+            errorBanner.style.display = 'none';
+
+            const resolvedSite = window.clientProfile
+                ? window.clientProfile.name
+                : document.getElementById('feedbackSiteSelect').value;
+
+            if (!resolvedSite || resolvedSite === "All") {
+                errorText.innerText = "Please select a specific site before submitting feedback.";
+                errorBanner.style.display = 'flex';
+                return;
+            }
+
+            const type = document.getElementById('feedbackType').value;
+            const priority = document.getElementById('feedbackPriority').value;
+            const subject = document.getElementById('feedbackSubject').value.trim();
+            const message = document.getElementById('feedbackMessage').value.trim();
+
+            if (!message) {
+                errorText.innerText = "Please enter the details of your complaint or feedback.";
+                errorBanner.style.display = 'flex';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Submitting...`;
+
+            try {
+                const now = new Date();
+                await addDoc(collection(firestore, "client_feedback"), {
+                    site: resolvedSite,
+                    type,
+                    priority,
+                    subject: subject || `${type} - ${resolvedSite}`,
+                    message,
+                    submittedBy: window.clientProfile?.contactPerson || auth.currentUser?.email || "Client",
+                    submittedEmail: auth.currentUser?.email || "",
+                    status: "Open",
+                    adminResponse: "",
+                    date: now.toISOString(),
+                    timestamp: now.getTime()
+                });
+
+                document.getElementById('feedbackSubject').value = "";
+                document.getElementById('feedbackMessage').value = "";
+                document.getElementById('feedbackType').value = "Complaint";
+                document.getElementById('feedbackPriority').value = "Normal";
+
+                successBanner.style.display = 'flex';
+                setTimeout(() => { successBanner.style.display = 'none'; }, 5000);
+            } catch (err) {
+                console.error("Failed to submit feedback:", err);
+                errorText.innerText = "Submission failed: " + err.message;
+                errorBanner.style.display = 'flex';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Submit to DKB Management`;
+            }
         });
 
         // PASSWORD TOGGLE
@@ -573,14 +755,25 @@
             this.classList.toggle('fa-eye-slash');
         });
 
-        // PHOTO VIEWER
-        window.viewGuardPhoto = function(imgData) { 
-            const w = window.open("", "_blank", "width=400,height=500"); 
-            w.document.write(`<div style="display:flex; justify-content:center; align-items:center; height:100%; background:#051424; margin:0;"><img src="${imgData}" style="max-width: 100%; max-height: 100%; border: 4px solid #D4AF37; border-radius: 8px;"></div>`); 
-        };
+        // SAFE DELEGATED PHOTO VIEWER
+        document.addEventListener('click', (e) => {
+            const trigger = e.target.closest('[data-photo]');
+            if (!trigger) return;
+            const imgData = trigger.getAttribute('data-photo');
+            if (!imgData) return;
+
+            const w = window.open("", "_blank", "width=450,height=550");
+            if (w) {
+                w.document.body.style.cssText = "display:flex;justify-content:center;align-items:center;height:100vh;background:#051424;margin:0;";
+                const img = w.document.createElement("img");
+                img.src = imgData;
+                img.alt = "Verification Proof";
+                img.style.cssText = "max-width:100%;max-height:100%;border:4px solid #D4AF37;border-radius:8px;";
+                w.document.body.appendChild(img);
+            }
+        });
 
         // --- BULLETPROOF TIME FORMATTERS ---
-
         function force24HourOnly(timeVal) {
             if (!timeVal || timeVal === "-") return "-";
             if (typeof timeVal === 'string') {
@@ -627,8 +820,7 @@
             return String(dateVal);
         }
 
-        // --- SMART GPS COORDINATE EXTRACTORS (ATTENDANCE ONLY) ---
-        
+        // --- SMART GPS COORDINATE EXTRACTORS ---
         function extractLatLng(obj) {
             if (!obj || typeof obj !== 'object') return null;
             if ('lat' in obj && 'lng' in obj) return { lat: obj.lat, lng: obj.lng };
@@ -639,12 +831,7 @@
 
         function getCoordsHtml(obj) {
             if (!obj) return "-";
-            
-            let coords = extractLatLng(obj.gpsIn) || 
-                         extractLatLng(obj.clockInGps) || 
-                         extractLatLng(obj.location) || 
-                         extractLatLng(obj.coordinates) || 
-                         extractLatLng(obj); 
+            let coords = extractLatLng(obj.gpsIn) || extractLatLng(obj.clockInGps) || extractLatLng(obj.location) || extractLatLng(obj.coordinates) || extractLatLng(obj); 
                          
             if (!coords) {
                 for (let key in obj) {
@@ -656,34 +843,30 @@
             }
 
             if (coords && coords.lat !== undefined && coords.lng !== undefined) {
-                return `<a href="https://maps.google.com/?q=${coords.lat},${coords.lng}" target="_blank" class="photo-link" style="color:var(--info-color);"><i class="fa-solid fa-location-dot"></i> ${Number(coords.lat).toFixed(4)}, ${Number(coords.lng).toFixed(4)}</a>`;
+                const latNum = Number(coords.lat);
+                const lngNum = Number(coords.lng);
+                if (!isNaN(latNum) && !isNaN(lngNum)) {
+                    return `<a href="https://maps.google.com/?q=${encodeURIComponent(`${latNum},${lngNum}`)}" target="_blank" rel="noopener noreferrer" class="photo-link" style="color:var(--info-color);"><i class="fa-solid fa-location-dot"></i> ${latNum.toFixed(4)}, ${lngNum.toFixed(4)}</a>`;
+                }
             }
             
             let str = obj.clockInLocation || obj.gpsIn || obj.location || obj.coordinates;
             if (typeof str === 'string') {
                 const lowerStr = str.toLowerCase();
-                
                 if (lowerStr.includes('time out') || lowerStr.includes('timeout') || lowerStr.includes('expired') || lowerStr.includes('denied') || lowerStr.includes('error')) {
-                    return `<span class="badge danger-badge" title="${str}"><i class="fa-solid fa-location-crosshairs"></i> GPS Failed</span>`;
+                    return `<span class="badge danger-badge" title="${escapeHtml(str)}"><i class="fa-solid fa-location-crosshairs"></i> GPS Failed</span>`;
                 }
-                
                 if (str.includes(',')) {
-                    return `<a href="https://maps.google.com/?q=${str}" target="_blank" class="photo-link" style="color:var(--info-color);"><i class="fa-solid fa-location-dot"></i> View Map</a>`;
+                    return `<a href="https://maps.google.com/?q=${encodeURIComponent(str)}" target="_blank" rel="noopener noreferrer" class="photo-link" style="color:var(--info-color);"><i class="fa-solid fa-location-dot"></i> View Map</a>`;
                 }
-                return `<span style="font-size:0.85rem; color:var(--gray-color);">${str}</span>`;
+                return `<span style="font-size:0.85rem; color:var(--gray-color);">${escapeHtml(str)}</span>`;
             }
-            
             return "-";
         }
 
         function getCoordsText(obj) {
             if (!obj) return "N/A";
-            
-            let coords = extractLatLng(obj.gpsIn) || 
-                         extractLatLng(obj.clockInGps) || 
-                         extractLatLng(obj.location) || 
-                         extractLatLng(obj.coordinates) || 
-                         extractLatLng(obj);
+            let coords = extractLatLng(obj.gpsIn) || extractLatLng(obj.clockInGps) || extractLatLng(obj.location) || extractLatLng(obj.coordinates) || extractLatLng(obj);
 
             if (!coords) {
                 for (let key in obj) {
@@ -706,15 +889,13 @@
                 }
                 return str;
             }
-            
             return "N/A";
         }
 
         // --- EXPORT HELPERS ---
-
         function downloadCSV(filename, csvData) {
             const link = document.createElement("a");
-            link.href = URL.createObjectURL(new Blob([csvData], { type: 'text/csv' }));
+            link.href = URL.createObjectURL(new Blob([csvData], { type: 'text/csv;charset=utf-8;' }));
             link.download = filename;
             link.click();
         }
@@ -746,13 +927,16 @@
         }
 
         function getSiteFilters(activeSite) {
-            const siteEmployees = db.employees.filter(emp => activeSite === "All" || emp.dutyPost === activeSite);
+            const normalizedSite = (activeSite || "").trim().toLowerCase();
+            const siteEmployees = db.employees.filter(emp =>
+                activeSite === "All" || (emp.dutyPost || "").trim().toLowerCase() === normalizedSite
+            );
             const validNames = siteEmployees.map(e => (e.name || "").toLowerCase().trim());
             const validIds = siteEmployees.map(e => (e.id || "").toLowerCase().trim());
 
             const belongs = (siteName, userName, empId) => {
                 if (activeSite === "All") return true;
-                if (siteName && siteName.trim().toLowerCase() === activeSite.toLowerCase()) return true;
+                if (siteName && siteName.trim().toLowerCase() === normalizedSite) return true;
                 
                 const u = (userName || "").toLowerCase().trim();
                 const i = (empId || "").toLowerCase().trim();
@@ -762,27 +946,34 @@
             return {
                 employees: siteEmployees,
                 patrols: db.observations.filter(o => belongs(o.site, o.observer, o.empId)),
-                incidents: db.incidents.filter(i => belongs(i.location, i.reporter, i.empId))
+                incidents: db.incidents.filter(i => belongs(i.location, i.reporter, i.empId)),
+                feedback: db.feedback.filter(f => activeSite === "All" || (f.site || "").trim().toLowerCase() === normalizedSite)
             };
+        }
+
+        function csvCell(val) {
+            return `"${String(val ?? "").replace(/"/g, '""')}"`;
         }
 
         // ==========================================
         // EXPORT BUTTON EVENTS (CSV)
         // ==========================================
-        document.getElementById('exportAttendanceCsvBtn').addEventListener('click', () => {
+        document.getElementById('exportAttendanceCsvBtn').addEventListener('click', async () => {
             const monthVal = document.getElementById('attendanceMonthExport').value; 
             if (!monthVal) return alert("Please select a month to export.");
             
+            await ensureHistoricalMonth('attendance', monthVal);
+
             const activeSite = window.clientProfile ? window.clientProfile.name : document.getElementById('siteFilter').value;
             const [year, month] = monthVal.split('-');
-            const daysInMonth = new Date(year, month, 0).getDate();
+            const daysInMonth = new Date(Number(year), Number(month), 0).getDate();
             
             let csv = "Date,Guard Name,Shift,Clock In (24h),Clock Out (24h),Clock In GPS,Status\n";
             const { employees: relevantEmployees } = getSiteFilters(activeSite);
             
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateStr = `${year}-${month}-${String(day).padStart(2, '0')}`;
-                const dailyLogs = db.attendance.filter(log => log.date === dateStr);
+                const dailyLogs = db.attendance.filter(log => getRecordYmd(log.date) === dateStr);
                 
                 relevantEmployees.forEach(emp => {
                     const log = dailyLogs.find(l => l.empId === emp.id);
@@ -794,67 +985,91 @@
                     let status = isOffDuty ? "Off Duty" : "Absent";
                     if (log) status = log.clockOut ? "Completed" : "On Duty";
                     
-                    csv += `"${dateStr}","${emp.name}","${emp.shift || 'N/A'}","${timeIn}","${timeOut}","${coordsText}","${status}"\n`;
+                    csv += [dateStr, emp.name, emp.shift || 'N/A', timeIn, timeOut, coordsText, status].map(csvCell).join(",") + "\n";
                 });
             }
             downloadCSV(`Monthly_Attendance_${activeSite.replace(/\s+/g, '_')}_${monthVal}.csv`, csv);
         });
 
-        document.getElementById('exportPatrolsCsvBtn').addEventListener('click', () => {
+        document.getElementById('exportPatrolsCsvBtn').addEventListener('click', async () => {
+            const monthVal = document.getElementById('patrolMonthFilter').value;
+            if (monthVal) await ensureHistoricalMonth('observations', monthVal);
+
             const activeSite = window.clientProfile ? window.clientProfile.name : document.getElementById('siteFilter').value;
             let { patrols: filteredPatrols } = getSiteFilters(activeSite);
             
-            const monthVal = document.getElementById('patrolMonthFilter').value;
             if (monthVal) {
-                filteredPatrols = filteredPatrols.filter(obs => {
-                    const d = new Date(obs.date);
-                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === monthVal;
-                });
+                filteredPatrols = filteredPatrols.filter(obs => getRecordYm(obs.date) === monthVal);
+            }
+
+            const searchTerm = document.getElementById('patrolSearch').value.trim().toLowerCase();
+            if (searchTerm) {
+                filteredPatrols = filteredPatrols.filter(obs =>
+                    `${forceDateTime24(obs.date)} ${obs.observer || ''} ${obs.description || ''} ${obs.status || ''}`.toLowerCase().includes(searchTerm)
+                );
             }
             
             let csv = "Date and Time,Reporting Guard,Observation Details,Status\n";
-            filteredPatrols.sort((a, b) => b.timestamp - a.timestamp).forEach(obs => {
+            filteredPatrols.sort((a, b) => getSortTime(b) - getSortTime(a)).forEach(obs => {
                 const dateStr = forceDateTime24(obs.date);
-                csv += `"${dateStr}","${obs.observer}","${obs.description.replace(/"/g, '""')}","${obs.status}"\n`;
+                csv += [dateStr, obs.observer, obs.description, obs.status].map(csvCell).join(",") + "\n";
             });
             downloadCSV(`Patrol_Reports_${activeSite.replace(/\s+/g, '_')}.csv`, csv);
         });
 
-        document.getElementById('exportIncidentsCsvBtn').addEventListener('click', () => {
+        document.getElementById('exportIncidentsCsvBtn').addEventListener('click', async () => {
+            const incMonthVal = document.getElementById('incidentMonthFilter').value;
+            if (incMonthVal) await ensureHistoricalMonth('incidents', incMonthVal);
+
             const activeSite = window.clientProfile ? window.clientProfile.name : document.getElementById('siteFilter').value;
             let { incidents: filteredIncidents } = getSiteFilters(activeSite);
             
-            const incMonthVal = document.getElementById('incidentMonthFilter').value;
             if (incMonthVal) {
-                filteredIncidents = filteredIncidents.filter(inc => {
-                    const d = new Date(inc.date);
-                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === incMonthVal;
-                });
+                filteredIncidents = filteredIncidents.filter(inc => getRecordYm(inc.date) === incMonthVal);
             }
 
             const incCategoryFilter = document.getElementById('incidentCategoryFilter').value;
-            if(incCategoryFilter !== "All") {
+            if (incCategoryFilter !== "All") {
                 filteredIncidents = filteredIncidents.filter(i => i.category === incCategoryFilter);
             }
             
             let csv = "Date and Time,Category,Incident Details,Status\n";
-            filteredIncidents.sort((a, b) => b.timestamp - a.timestamp).forEach(inc => {
+            filteredIncidents.sort((a, b) => getSortTime(b) - getSortTime(a)).forEach(inc => {
                 const dateStr = forceDateTime24(inc.date);
-                csv += `"${dateStr}","${inc.category}","${inc.description.replace(/"/g, '""')}","${inc.status}"\n`;
+                csv += [dateStr, inc.category, inc.description, inc.status].map(csvCell).join(",") + "\n";
             });
             downloadCSV(`Incident_Reports_${activeSite.replace(/\s+/g, '_')}.csv`, csv);
+        });
+
+        document.getElementById('exportFeedbackCsvBtn').addEventListener('click', () => {
+            const activeSite = window.clientProfile ? window.clientProfile.name : document.getElementById('siteFilter').value;
+            let { feedback: filteredFeedback } = getSiteFilters(activeSite);
+
+            const typeFilter = document.getElementById('feedbackTypeFilter').value;
+            if (typeFilter !== "All") {
+                filteredFeedback = filteredFeedback.filter(f => f.type === typeFilter);
+            }
+
+            let csv = "Date and Time,Site,Type,Priority,Subject,Message,DKB Management Response,Status\n";
+            filteredFeedback.sort((a, b) => getSortTime(b) - getSortTime(a)).forEach(item => {
+                const dateStr = forceDateTime24(item.date);
+                csv += [dateStr, item.site, item.type, item.priority, item.subject, item.message, item.adminResponse || "", item.status].map(csvCell).join(",") + "\n";
+            });
+            downloadCSV(`Client_Feedback_${activeSite.replace(/\s+/g, '_')}.csv`, csv);
         });
 
         // ==========================================
         // EXPORT BUTTON EVENTS (PDF)
         // ==========================================
-        document.getElementById('exportAttendancePdfBtn').addEventListener('click', () => {
+        document.getElementById('exportAttendancePdfBtn').addEventListener('click', async () => {
             const monthVal = document.getElementById('attendanceMonthExport').value; 
             if (!monthVal) return alert("Please select a month to export.");
             
+            await ensureHistoricalMonth('attendance', monthVal);
+
             const activeSite = window.clientProfile ? window.clientProfile.name : document.getElementById('siteFilter').value;
             const [year, month] = monthVal.split('-');
-            const daysInMonth = new Date(year, month, 0).getDate();
+            const daysInMonth = new Date(Number(year), Number(month), 0).getDate();
             
             const columns = ["Date", "Guard Name", "Shift", "Clock In", "Clock Out", "Clock In GPS", "Status"];
             const rows = [];
@@ -862,7 +1077,7 @@
             
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateStr = `${year}-${month}-${String(day).padStart(2, '0')}`;
-                const dailyLogs = db.attendance.filter(log => log.date === dateStr);
+                const dailyLogs = db.attendance.filter(log => getRecordYmd(log.date) === dateStr);
                 
                 relevantEmployees.forEach(emp => {
                     const log = dailyLogs.find(l => l.empId === emp.id);
@@ -880,53 +1095,78 @@
             generatePDF(`Monthly Attendance - ${activeSite} (${monthVal})`, columns, rows, `Monthly_Attendance_${activeSite.replace(/\s+/g, '_')}_${monthVal}.pdf`);
         });
 
-        document.getElementById('exportPatrolsPdfBtn').addEventListener('click', () => {
+        document.getElementById('exportPatrolsPdfBtn').addEventListener('click', async () => {
+            const monthVal = document.getElementById('patrolMonthFilter').value;
+            if (monthVal) await ensureHistoricalMonth('observations', monthVal);
+
             const activeSite = window.clientProfile ? window.clientProfile.name : document.getElementById('siteFilter').value;
             let { patrols: filteredPatrols } = getSiteFilters(activeSite);
             
-            const monthVal = document.getElementById('patrolMonthFilter').value;
             if (monthVal) {
-                filteredPatrols = filteredPatrols.filter(obs => {
-                    const d = new Date(obs.date);
-                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === monthVal;
-                });
+                filteredPatrols = filteredPatrols.filter(obs => getRecordYm(obs.date) === monthVal);
+            }
+
+            const searchTerm = document.getElementById('patrolSearch').value.trim().toLowerCase();
+            if (searchTerm) {
+                filteredPatrols = filteredPatrols.filter(obs =>
+                    `${forceDateTime24(obs.date)} ${obs.observer || ''} ${obs.description || ''} ${obs.status || ''}`.toLowerCase().includes(searchTerm)
+                );
             }
             
             const columns = ["Date and Time", "Reporting Guard", "Observation Details", "Status"];
             const rows = [];
             
-            filteredPatrols.sort((a, b) => b.timestamp - a.timestamp).forEach(obs => {
+            filteredPatrols.sort((a, b) => getSortTime(b) - getSortTime(a)).forEach(obs => {
                 const dateStr = forceDateTime24(obs.date);
                 rows.push([dateStr, obs.observer, obs.description, obs.status]);
             });
             generatePDF(`Patrol Reports - ${activeSite}`, columns, rows, `Patrol_Reports_${activeSite.replace(/\s+/g, '_')}.pdf`);
         });
 
-        document.getElementById('exportIncidentsPdfBtn').addEventListener('click', () => {
+        document.getElementById('exportIncidentsPdfBtn').addEventListener('click', async () => {
+            const incMonthVal = document.getElementById('incidentMonthFilter').value;
+            if (incMonthVal) await ensureHistoricalMonth('incidents', incMonthVal);
+
             const activeSite = window.clientProfile ? window.clientProfile.name : document.getElementById('siteFilter').value;
             let { incidents: filteredIncidents } = getSiteFilters(activeSite);
             
-            const incMonthVal = document.getElementById('incidentMonthFilter').value;
             if (incMonthVal) {
-                filteredIncidents = filteredIncidents.filter(inc => {
-                    const d = new Date(inc.date);
-                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === incMonthVal;
-                });
+                filteredIncidents = filteredIncidents.filter(inc => getRecordYm(inc.date) === incMonthVal);
             }
 
             const incCategoryFilter = document.getElementById('incidentCategoryFilter').value;
-            if(incCategoryFilter !== "All") {
+            if (incCategoryFilter !== "All") {
                 filteredIncidents = filteredIncidents.filter(i => i.category === incCategoryFilter);
             }
             
             const columns = ["Date and Time", "Category", "Incident Details", "Status"];
             const rows = [];
             
-            filteredIncidents.sort((a, b) => b.timestamp - a.timestamp).forEach(inc => {
+            filteredIncidents.sort((a, b) => getSortTime(b) - getSortTime(a)).forEach(inc => {
                 const dateStr = forceDateTime24(inc.date);
                 rows.push([dateStr, inc.category, inc.description, inc.status]);
             });
             generatePDF(`Incident Reports - ${activeSite}`, columns, rows, `Incident_Reports_${activeSite.replace(/\s+/g, '_')}.pdf`);
+        });
+
+        document.getElementById('exportFeedbackPdfBtn').addEventListener('click', () => {
+            const activeSite = window.clientProfile ? window.clientProfile.name : document.getElementById('siteFilter').value;
+            let { feedback: filteredFeedback } = getSiteFilters(activeSite);
+
+            const typeFilter = document.getElementById('feedbackTypeFilter').value;
+            if (typeFilter !== "All") {
+                filteredFeedback = filteredFeedback.filter(f => f.type === typeFilter);
+            }
+
+            const columns = ["Date and Time", "Type", "Priority", "Subject & Message", "Management Reply", "Status"];
+            const rows = [];
+
+            filteredFeedback.sort((a, b) => getSortTime(b) - getSortTime(a)).forEach(item => {
+                const dateStr = forceDateTime24(item.date);
+                const combinedDetail = item.subject ? `${item.subject}: ${item.message}` : item.message;
+                rows.push([dateStr, item.type, item.priority, combinedDetail, item.adminResponse || "-", item.status]);
+            });
+            generatePDF(`Feedback & Complaints - ${activeSite}`, columns, rows, `Client_Feedback_${activeSite.replace(/\s+/g, '_')}.pdf`);
         });
 
         // AUTHENTICATION FLOW
@@ -951,17 +1191,27 @@
                         if (portalUser.role === "Client" && portalUser.clientSite) {
                             window.clientProfile = { name: portalUser.clientSite, contactPerson: portalUser.name };
                             document.getElementById('siteFilter').style.display = 'none';
-                            document.getElementById('clientNameDisplay').innerHTML = `<i class="fa-solid fa-building-shield"></i> Site: ${window.clientProfile.name}`;
+                            document.getElementById('clientNameDisplay').innerHTML = `<i class="fa-solid fa-building-shield"></i> Site: ${escapeHtml(window.clientProfile.name)}`;
                             document.getElementById('clientNameDisplay').style.display = 'block';
+
+                            document.getElementById('feedbackSiteInput').value = window.clientProfile.name;
+                            document.getElementById('feedbackSiteInput').style.display = 'block';
+                            document.getElementById('feedbackSiteSelect').style.display = 'none';
                         } else {
                             window.clientProfile = null; 
                             document.getElementById('siteFilter').style.display = 'block';
                             document.getElementById('clientNameDisplay').style.display = 'none';
+
+                            document.getElementById('feedbackSiteInput').style.display = 'none';
+                            document.getElementById('feedbackSiteSelect').style.display = 'block';
                         }
                     } else {
                         window.clientProfile = null; 
                         document.getElementById('siteFilter').style.display = 'block';
                         document.getElementById('clientNameDisplay').style.display = 'none';
+
+                        document.getElementById('feedbackSiteInput').style.display = 'none';
+                        document.getElementById('feedbackSiteSelect').style.display = 'block';
                     }
 
                     loginContainer.style.opacity = '0';
@@ -970,6 +1220,8 @@
                         appContainer.style.display = 'flex';
                     }, 300);
 
+                    document.getElementById('global-loader').style.display = 'flex';
+                    document.getElementById('global-loader').style.opacity = '1';
                     startSync();
 
                 } catch(err) {
@@ -981,13 +1233,14 @@
                 loginContainer.style.opacity = '1';
                 loginContainer.style.display = 'flex';
                 appContainer.style.display = 'none';
-                if(loginBtn) {
+                if (loginBtn) {
                     loginBtn.disabled = false;
                     loginBtn.innerText = "Access Portal";
                 }
                 
                 syncUnsubscribers.forEach(unsub => unsub());
                 syncUnsubscribers = [];
+                fetchedHistoricalMonths.clear();
             }
         });
 
@@ -1010,53 +1263,38 @@
 
         document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
-        // REAL-TIME DATA SYNC (WITH QUERY LIMITS & INDEXEDDB CACHE)
+        // REAL-TIME DATA SYNC
         function startSync() {
-            const cutoff = new Date();
-            cutoff.setDate(cutoff.getDate() - 60);
-            const cutoffDateStr = cutoff.toISOString().split('T')[0];
+            syncUnsubscribers.forEach(unsub => unsub());
+            syncUnsubscribers = [];
 
-            const site = window.clientProfile ? window.clientProfile.name : null;
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - 60);
+            const cutoffIso = cutoffDate.toISOString();
+            const cutoffYmd = getLocalDateStr(cutoffDate);
+            const yearStartIso = new Date(new Date().getFullYear(), 0, 1).toISOString();
 
-            const empQuery = site
-                ? query(collection(firestore, "employees"), where("dutyPost", "==", site))
-                : collection(firestore, "employees");
+            const empQuery = collection(firestore, "employees");
+            const obsQuery = query(collection(firestore, "observations"), where("date", ">=", cutoffIso));
+            const incQuery = query(collection(firestore, "incidents"), where("date", ">=", yearStartIso));
+            const attQuery = query(collection(firestore, "attendance"), where("date", ">=", cutoffYmd));
+            const fbQuery = collection(firestore, "client_feedback");
 
-            const obsQuery = query(
-                collection(firestore, "observations"),
-                orderBy("timestamp", "desc"),
-                limit(150)
-            );
-
-            const incQuery = query(
-                collection(firestore, "incidents"),
-                orderBy("timestamp", "desc"),
-                limit(150)
-            );
-
-            const attQuery = query(
-                collection(firestore, "attendance"),
-                where("date", ">=", cutoffDateStr)
-            );
-
-            const compQuery = site
-                ? query(collection(firestore, "complaints"), where("client", "==", site))
-                : collection(firestore, "complaints");
-
-            syncUnsubscribers.push(onSnapshot(compQuery, snap => { db.complaints = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }));
-            syncUnsubscribers.push(onSnapshot(empQuery, snap => { db.employees = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }));
-            syncUnsubscribers.push(onSnapshot(obsQuery, snap => { db.observations = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }));
-            syncUnsubscribers.push(onSnapshot(incQuery, snap => { db.incidents = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }));
-            syncUnsubscribers.push(onSnapshot(attQuery, snap => { db.attendance = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }));
+            syncUnsubscribers.push(onSnapshot(empQuery, snap => { db.employees = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }));
+            syncUnsubscribers.push(onSnapshot(obsQuery, snap => { db.observations = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }));
+            syncUnsubscribers.push(onSnapshot(incQuery, snap => { db.incidents = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }));
+            syncUnsubscribers.push(onSnapshot(attQuery, snap => { db.attendance = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }));
+            syncUnsubscribers.push(onSnapshot(fbQuery, snap => { db.feedback = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }));
         }
 
         function extractAvailableSites() {
             if (window.clientProfile) return; 
             
             const sites = new Set();
-            db.employees.forEach(e => { if(e.dutyPost) sites.add(e.dutyPost); });
-            db.observations.forEach(o => { if(o.site) sites.add(o.site); });
-            db.incidents.forEach(i => { if(i.location) sites.add(i.location); });
+            db.employees.forEach(e => { if (e.dutyPost) sites.add(e.dutyPost.trim()); });
+            db.observations.forEach(o => { if (o.site) sites.add(o.site.trim()); });
+            db.incidents.forEach(i => { if (i.location) sites.add(i.location.trim()); });
+            db.feedback.forEach(f => { if (f.site) sites.add(f.site.trim()); });
 
             const filter = document.getElementById('siteFilter');
             const currentVal = filter.value;
@@ -1067,7 +1305,22 @@
                 opt.value = site; opt.innerText = site;
                 filter.appendChild(opt);
             });
-            if(currentVal && Array.from(filter.options).some(o => o.value === currentVal)) filter.value = currentVal;
+            if (currentVal && Array.from(filter.options).some(o => o.value === currentVal)) filter.value = currentVal;
+
+            // Keep feedback site dropdown synchronized for multi-site accounts
+            const fbSelect = document.getElementById('feedbackSiteSelect');
+            const prevFbSite = fbSelect.value;
+            fbSelect.innerHTML = '<option value="">-- Select Site --</option>';
+            sites.forEach(site => {
+                const opt = document.createElement('option');
+                opt.value = site; opt.innerText = site;
+                fbSelect.appendChild(opt);
+            });
+            if (filter.value && filter.value !== "All") {
+                fbSelect.value = filter.value;
+            } else if (prevFbSite && Array.from(fbSelect.options).some(o => o.value === prevFbSite)) {
+                fbSelect.value = prevFbSite;
+            }
         }
 
         // RENDER UI AND CHARTS
@@ -1079,99 +1332,100 @@
             for (let i = 6; i >= 0; i--) {
                 const d = new Date();
                 d.setDate(d.getDate() - i);
-                dates.push(d.toISOString().split('T')[0]);
+                dates.push(getLocalDateStr(d));
             }
             return dates;
         }
 
         function formatShortDate(dateStr) {
-            const [y, m, d] = dateStr.split('-');
+            const [, m, d] = dateStr.split('-');
             return `${m}/${d}`;
         }
 
-        function isSupervisorReport(record, personName) {
-            if (record.reporterRole === "Supervisor" || record.isSupervisor) return true;
-            const nameLower = (personName || "").trim().toLowerCase();
-            return (db.employees || []).some(e =>
-                e.role === "Supervisor" &&
-                ((record.empId && e.id === record.empId) || (e.name && e.name.trim().toLowerCase() === nameLower))
-            );
-        }
-       
         function renderUI() {
             if (!window.clientProfile) extractAvailableSites();
             
             const activeSite = window.clientProfile ? window.clientProfile.name : document.getElementById('siteFilter').value;
-            const currentMonth = new Date().getMonth();
-            const currentYear = new Date().getFullYear();
+            const todayStr = getLocalDateStr();
+            const currentYm = getLocalMonthStr();
 
-            let { employees: siteEmployees, patrols: filteredPatrols, incidents: filteredIncidents } = getSiteFilters(activeSite);
+            const { employees: siteEmployees, patrols: filteredPatrols, incidents: filteredIncidents, feedback: filteredFeedback } = getSiteFilters(activeSite);
 
-            let todayGuards = 0, monthPatrols = 0, monthIncidents = 0;
+            // Compute actual Today's Guards on Duty independently of the Attendance tab's date picker
+            const todayLogs = db.attendance.filter(log => getRecordYmd(log.date) === todayStr);
+            const todayGuards = siteEmployees.filter(emp => todayLogs.some(l => l.empId === emp.id)).length;
 
             // 1. RENDER ATTENDANCE
-            const attDate = document.getElementById('attendanceDate').value;
+            const attDate = document.getElementById('attendanceDate').value || todayStr;
             const attBody = document.querySelector("#attendanceTable tbody");
             attBody.innerHTML = '';
             
-            const relevantLogs = db.attendance.filter(log => log.date === attDate);
-            siteEmployees.forEach(emp => {
-                const log = relevantLogs.find(l => l.empId === emp.id);
-                if (log) todayGuards++; 
-                
-                const isOffDuty = emp.status === 'Off Duty';
-                let timeIn = "-", timeOut = "-", statusHtml = isOffDuty ? `<span class="badge off-duty-badge"><i class="fa-solid fa-power-off"></i> Off Duty</span>` : `<span class="badge danger-badge"><i class="fa-solid fa-xmark"></i> Absent</span>`, photoIn = "", photoOut = "";
-                let coordsHtml = log ? getCoordsHtml(log) : "-";
-                
-                if (log) {
-                    timeIn = log.clockIn ? force24HourOnly(log.clockIn) : "-";
-                    if(log.photoIn) photoIn = `<br><span class="photo-link" onclick="viewGuardPhoto('${log.photoIn}')"><i class="fa-solid fa-camera"></i> Photo</span>`;
+            const relevantLogs = db.attendance.filter(log => getRecordYmd(log.date) === attDate);
+            if (siteEmployees.length === 0) {
+                attBody.innerHTML = `<tr><td colspan="7" class="empty-cell">No guards assigned to this site.</td></tr>`;
+            } else {
+                siteEmployees.forEach(emp => {
+                    const log = relevantLogs.find(l => l.empId === emp.id);
+                    const isOffDuty = emp.status === 'Off Duty';
+                    let timeIn = "-", timeOut = "-", photoIn = "", photoOut = "";
+                    let statusHtml = isOffDuty
+                        ? `<span class="badge off-duty-badge"><i class="fa-solid fa-power-off"></i> Off Duty</span>`
+                        : `<span class="badge danger-badge"><i class="fa-solid fa-xmark"></i> Absent</span>`;
+                    let coordsHtml = log ? getCoordsHtml(log) : "-";
                     
-                    if (log.clockOut) {
-                        timeOut = force24HourOnly(log.clockOut);
-                        if(log.photoOut) photoOut = `<br><span class="photo-link" onclick="viewGuardPhoto('${log.photoOut}')"><i class="fa-solid fa-camera"></i> Photo</span>`;
-                        statusHtml = `<span class="badge success-badge"><i class="fa-solid fa-check"></i> Completed</span>`;
-                    } else {
-                        statusHtml = `<span class="badge warning-badge"><i class="fa-solid fa-spinner"></i> On Duty</span>`;
+                    if (log) {
+                        timeIn = log.clockIn ? force24HourOnly(log.clockIn) : "-";
+                        if (log.photoIn) photoIn = `<br><span class="photo-link" data-photo="${escapeHtml(log.photoIn)}"><i class="fa-solid fa-camera"></i> Photo</span>`;
+                        
+                        if (log.clockOut) {
+                            timeOut = force24HourOnly(log.clockOut);
+                            if (log.photoOut) photoOut = `<br><span class="photo-link" data-photo="${escapeHtml(log.photoOut)}"><i class="fa-solid fa-camera"></i> Photo</span>`;
+                            statusHtml = `<span class="badge success-badge"><i class="fa-solid fa-check"></i> Completed</span>`;
+                        } else {
+                            statusHtml = `<span class="badge warning-badge"><i class="fa-solid fa-spinner"></i> On Duty</span>`;
+                        }
                     }
-                }
 
-                const tr = document.createElement("tr");
-                tr.innerHTML = `<td>${attDate}</td><td><strong>${emp.name}</strong></td><td><span class="badge ${emp.shift === 'Day' ? 'info-badge' : 'danger-badge'}">${emp.shift || 'N/A'}</span></td><td style="font-family: monospace; font-weight:bold;">${timeIn}${photoIn}</td><td style="font-family: monospace; font-weight:bold;">${timeOut}${photoOut}</td><td>${coordsHtml}</td><td>${statusHtml}</td>`;
-                attBody.appendChild(tr);
-            });
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `<td>${escapeHtml(attDate)}</td><td><strong>${escapeHtml(emp.name)}</strong></td><td><span class="badge ${emp.shift === 'Day' ? 'info-badge' : 'danger-badge'}">${escapeHtml(emp.shift || 'N/A')}</span></td><td style="font-family: monospace; font-weight:bold;">${escapeHtml(timeIn)}${photoIn}</td><td style="font-family: monospace; font-weight:bold;">${escapeHtml(timeOut)}${photoOut}</td><td>${coordsHtml}</td><td>${statusHtml}</td>`;
+                    attBody.appendChild(tr);
+                });
+            }
 
             // 2. RENDER PATROLS
             const patBody = document.querySelector("#patrolsTable tbody");
             patBody.innerHTML = '';
 
             const patrolMonthVal = document.getElementById('patrolMonthFilter').value;
+            const patrolSearchTerm = document.getElementById('patrolSearch').value.trim().toLowerCase();
 
-            filteredPatrols.forEach(obs => {
-                const d = new Date(obs.date);
-                if(d.getMonth() === currentMonth && d.getFullYear() === currentYear) monthPatrols++;
-            });
+            const monthPatrols = filteredPatrols.filter(obs => getRecordYm(obs.date) === currentYm).length;
 
             let tablePatrols = filteredPatrols;
             if (patrolMonthVal) {
-                tablePatrols = tablePatrols.filter(obs => {
-                    const d = new Date(obs.date);
-                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === patrolMonthVal;
-                });
+                tablePatrols = tablePatrols.filter(obs => getRecordYm(obs.date) === patrolMonthVal);
+            }
+            if (patrolSearchTerm) {
+                tablePatrols = tablePatrols.filter(obs =>
+                    `${forceDateTime24(obs.date)} ${obs.observer || ''} ${obs.description || ''} ${obs.status || ''}`.toLowerCase().includes(patrolSearchTerm)
+                );
             }
 
-            tablePatrols.sort((a, b) => b.timestamp - a.timestamp).forEach(obs => {
-                let photoHtml = obs.photo ? `<br><span class="photo-link" onclick="viewGuardPhoto('${obs.photo}')"><i class="fa-solid fa-image"></i> View Proof</span>` : "";
-                let statusClass = obs.status === 'Addressed' ? 'success-badge' : (obs.status === 'Reviewed' ? 'info-badge' : 'warning-badge');
-                let statusIcon = obs.status === 'Addressed' ? 'fa-check-double' : (obs.status === 'Reviewed' ? 'fa-check' : 'fa-clock');
-                
-                const exactDateTime = forceDateTime24(obs.date);
+            if (tablePatrols.length === 0) {
+                patBody.innerHTML = `<tr><td colspan="4" class="empty-cell">No patrol logs found for the selected filter.</td></tr>`;
+            } else {
+                tablePatrols.sort((a, b) => getSortTime(b) - getSortTime(a)).forEach(obs => {
+                    let photoHtml = obs.photo ? `<br><span class="photo-link" data-photo="${escapeHtml(obs.photo)}"><i class="fa-solid fa-image"></i> View Proof</span>` : "";
+                    let statusClass = obs.status === 'Addressed' ? 'success-badge' : (obs.status === 'Reviewed' ? 'info-badge' : 'warning-badge');
+                    let statusIcon = obs.status === 'Addressed' ? 'fa-check-double' : (obs.status === 'Reviewed' ? 'fa-check' : 'fa-clock');
+                    
+                    const exactDateTime = forceDateTime24(obs.date);
 
-                const tr = document.createElement("tr");
-                tr.innerHTML = `<td>${exactDateTime}</td><td><strong>${obs.observer}</strong></td><td style="max-width:300px; line-height:1.4;">${obs.description}${photoHtml}</td><td><span class="badge ${statusClass}"><i class="fa-solid ${statusIcon}"></i> ${obs.status}</span></td>`;
-                if (isSupervisorReport(obs, obs.observer)) tr.classList.add("supervisor-report");
-                patBody.appendChild(tr);
-            });
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `<td>${escapeHtml(exactDateTime)}</td><td><strong>${escapeHtml(obs.observer)}</strong></td><td style="max-width:300px; line-height:1.4;">${escapeHtml(obs.description)}${photoHtml}</td><td><span class="badge ${statusClass}"><i class="fa-solid ${statusIcon}"></i> ${escapeHtml(obs.status)}</span></td>`;
+                    patBody.appendChild(tr);
+                });
+            }
 
             // 3. RENDER INCIDENTS
             const incBody = document.querySelector("#incidentsTable tbody");
@@ -1179,84 +1433,105 @@
             const incidentMonthVal = document.getElementById('incidentMonthFilter').value;
             incBody.innerHTML = '';
 
-            filteredIncidents.forEach(inc => {
-                const d = new Date(inc.date);
-                if(d.getMonth() === currentMonth && d.getFullYear() === currentYear) monthIncidents++;
-            });
+            const monthIncidents = filteredIncidents.filter(inc => getRecordYm(inc.date) === currentYm).length;
 
             let tableIncidents = filteredIncidents;
             if (incidentMonthVal) {
-                tableIncidents = tableIncidents.filter(inc => {
-                    const d = new Date(inc.date);
-                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === incidentMonthVal;
+                tableIncidents = tableIncidents.filter(inc => getRecordYm(inc.date) === incidentMonthVal);
+            }
+            if (incCategoryFilter !== "All") {
+                tableIncidents = tableIncidents.filter(i => i.category === incCategoryFilter);
+            }
+
+            if (tableIncidents.length === 0) {
+                incBody.innerHTML = `<tr><td colspan="4" class="empty-cell">No incident reports found for the selected filter.</td></tr>`;
+            } else {
+                tableIncidents.sort((a, b) => getSortTime(b) - getSortTime(a)).forEach(inc => {
+                    let photoHtml = inc.photo ? `<br><span class="photo-link" style="color:var(--danger-color)" data-photo="${escapeHtml(inc.photo)}"><i class="fa-solid fa-triangle-exclamation"></i> View Evidence</span>` : "";
+                    let statusClass = inc.status === 'Closed' ? 'success-badge' : (inc.status === 'Investigating' ? 'warning-badge' : 'danger-badge');
+                    let catColor = inc.category === 'Theft' ? 'var(--danger-color)' : (inc.category === 'Medical' ? 'var(--info-color)' : 'var(--warning-color)');
+
+                    const exactDateTime = forceDateTime24(inc.date);
+
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `<td>${escapeHtml(exactDateTime)}</td><td><strong style="color:${catColor}">${escapeHtml(inc.category)}</strong></td><td style="max-width:300px; line-height:1.4;">${escapeHtml(inc.description)}${photoHtml}</td><td><span class="badge ${statusClass}">${escapeHtml(inc.status)}</span></td>`;
+                    incBody.appendChild(tr);
                 });
             }
-            if(incCategoryFilter !== "All") tableIncidents = tableIncidents.filter(i => i.category === incCategoryFilter);
 
-            tableIncidents.sort((a, b) => b.timestamp - a.timestamp).forEach(inc => {
-                let photoHtml = inc.photo ? `<br><span class="photo-link" style="color:var(--danger-color)" onclick="viewGuardPhoto('${inc.photo}')"><i class="fa-solid fa-triangle-exclamation"></i> View Evidence</span>` : "";
-                let statusClass = inc.status === 'Closed' ? 'success-badge' : (inc.status === 'Investigating' ? 'warning-badge' : 'danger-badge');
-                let catColor = inc.category === 'Theft' ? 'var(--danger-color)' : (inc.category === 'Medical' ? 'var(--info-color)' : 'var(--warning-color)');
+            // 4. RENDER FEEDBACK & COMPLAINTS
+            const fbBody = document.querySelector("#feedbackTable tbody");
+            const fbTypeFilter = document.getElementById('feedbackTypeFilter').value;
+            fbBody.innerHTML = '';
 
-                const exactDateTime = forceDateTime24(inc.date);
-
-                const tr = document.createElement("tr");
-                tr.innerHTML = `<td>${exactDateTime}</td><td><strong style="color:${catColor}">${inc.category}</strong></td><td style="max-width:300px; line-height:1.4;">${inc.description}${photoHtml}</td><td><span class="badge ${statusClass}">${inc.status}</span></td>`;
-                if (isSupervisorReport(inc, inc.reporter)) tr.classList.add("supervisor-report");
-                incBody.appendChild(tr);
-            });
-
-            // 3b. RENDER COMPLAINTS
-            const compBody = document.querySelector("#complaintsTable tbody");
-            if (compBody) {
-                compBody.innerHTML = '';
-                const siteComplaints = db.complaints
-                    .filter(c => activeSite === "All" || (c.client && c.client.trim().toLowerCase() === activeSite.toLowerCase()))
-                    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-                if (siteComplaints.length === 0) {
-                    compBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--gray-color); padding:20px;">No complaints submitted yet.</td></tr>`;
-                } else {
-                    siteComplaints.forEach(comp => {
-                        const statusClass = (comp.status === 'Resolved' || comp.status === 'Closed') ? 'success-badge' : (comp.status === 'In Progress' ? 'warning-badge' : 'danger-badge');
-                        const prioClass = (comp.priority === 'Urgent' || comp.priority === 'High') ? 'danger-badge' : (comp.priority === 'Medium' ? 'warning-badge' : 'info-badge');
-                        const tr = document.createElement("tr");
-                        tr.innerHTML = `
-                            <td><strong>${comp.id}</strong></td>
-                            <td>${forceDateTime24(comp.date)}</td>
-                            <td>${comp.category}</td>
-                            <td><span class="badge ${prioClass}">${comp.priority}</span></td>
-                            <td style="max-width:280px; line-height:1.4;">${comp.description}</td>
-                            <td><span class="badge ${statusClass}">${comp.status}</span></td>
-                            <td style="max-width:250px; color:var(--gray-color);">${comp.resolution || '<em>Pending management review</em>'}</td>
-                        `;
-                        compBody.appendChild(tr);
-                    });
-                }
+            let tableFeedback = filteredFeedback;
+            if (fbTypeFilter !== "All") {
+                tableFeedback = tableFeedback.filter(f => f.type === fbTypeFilter);
             }
 
-            // 4. UPDATE STATS
+            if (tableFeedback.length === 0) {
+                fbBody.innerHTML = `<tr><td colspan="4" class="empty-cell">No complaints or feedback submitted yet.</td></tr>`;
+            } else {
+                tableFeedback.sort((a, b) => getSortTime(b) - getSortTime(a)).forEach(item => {
+                    const exactDateTime = forceDateTime24(item.date);
+                    const typeBadgeClass = item.type === 'Complaint' ? 'danger-badge'
+                        : (item.type === 'Commendation' ? 'success-badge' : 'info-badge');
+                    const priorityBadgeClass = item.priority === 'Urgent' ? 'danger-badge'
+                        : (item.priority === 'High' ? 'warning-badge' : 'off-duty-badge');
+                    const statusBadgeClass = item.status === 'Resolved' ? 'success-badge'
+                        : (item.status === 'In Review' ? 'info-badge' : 'warning-badge');
+                    const statusIcon = item.status === 'Resolved' ? 'fa-check-double'
+                        : (item.status === 'In Review' ? 'fa-magnifying-glass' : 'fa-clock');
+
+                    const siteTag = activeSite === "All" && item.site
+                        ? `<div style="font-size:0.78rem; color:var(--gray-color); margin-top:4px;"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(item.site)}</div>`
+                        : "";
+
+                    const replyHtml = item.adminResponse
+                        ? `<div class="admin-reply-box"><strong><i class="fa-solid fa-shield-halved"></i> DKB Anchor Management Response</strong>${escapeHtml(item.adminResponse)}</div>`
+                        : "";
+
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${escapeHtml(exactDateTime)}${siteTag}</td>
+                        <td>
+                            <span class="badge ${typeBadgeClass}">${escapeHtml(item.type || 'Feedback')}</span><br>
+                            <span class="badge ${priorityBadgeClass}" style="margin-top:5px;">${escapeHtml(item.priority || 'Normal')}</span>
+                        </td>
+                        <td style="max-width:360px; line-height:1.45;">
+                            <strong>${escapeHtml(item.subject || '')}</strong>
+                            <div style="margin-top:3px;">${escapeHtml(item.message || '')}</div>
+                            ${replyHtml}
+                        </td>
+                        <td><span class="badge ${statusBadgeClass}"><i class="fa-solid ${statusIcon}"></i> ${escapeHtml(item.status || 'Open')}</span></td>
+                    `;
+                    fbBody.appendChild(tr);
+                });
+            }
+
+            // 5. UPDATE STATS
             document.getElementById('statGuards').innerText = todayGuards;
             document.getElementById('statPatrols').innerText = monthPatrols;
             document.getElementById('statIncidents').innerText = monthIncidents;
 
-            // 5. UPDATE CHARTS
-            renderCharts(filteredPatrols, filteredIncidents, activeSite);
+            // 6. UPDATE CHARTS
+            renderCharts(filteredPatrols, filteredIncidents, siteEmployees);
         }
 
-        function renderCharts(patrols, incidents, activeSite) {
+        function renderCharts(patrols, incidents, siteEmployees) {
             const past7Days = getPast7Days();
             const shortLabels = past7Days.map(formatShortDate);
+            const currentYear = String(new Date().getFullYear());
 
-            // Chart 1: Patrols
+            // Chart 1: Patrols (Last 7 Days)
             let patrolCounts = new Array(7).fill(0);
             patrols.forEach(p => {
-                const pDate = p.date.split('T')[0];
+                const pDate = getRecordYmd(p.date);
                 const index = past7Days.indexOf(pDate);
-                if(index !== -1) patrolCounts[index]++;
+                if (index !== -1) patrolCounts[index]++;
             });
 
-            if(charts.patrol) charts.patrol.destroy();
+            if (charts.patrol) charts.patrol.destroy();
             charts.patrol = new Chart(document.getElementById('patrolChart').getContext('2d'), {
                 type: 'line',
                 data: {
@@ -1266,43 +1541,39 @@
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
             });
 
-            // Chart 2: Incidents
+            // Chart 2: Incidents (Year-to-Date)
             let iCounts = { 'Theft': 0, 'Medical': 0, 'Intrusion': 0, 'Vandalism': 0, 'Assault': 0, 'Other': 0 };
-            incidents.forEach(i => { if(iCounts[i.category] !== undefined) iCounts[i.category]++; else iCounts['Other']++; });
+            incidents
+                .filter(i => getRecordYmd(i.date).startsWith(currentYear))
+                .forEach(i => {
+                    if (iCounts[i.category] !== undefined) iCounts[i.category]++;
+                    else iCounts['Other']++;
+                });
             
             const iLabels = []; const iData = []; const iColors = [];
             const colorMap = {'Theft':'#E53E3E', 'Medical':'#3182CE', 'Intrusion':'#38A169', 'Vandalism':'#D4AF37', 'Assault':'#805AD5', 'Other':'#718096'};
             
             Object.keys(iCounts).forEach(k => {
-                if(iCounts[k] > 0) { iLabels.push(k); iData.push(iCounts[k]); iColors.push(colorMap[k]); }
+                if (iCounts[k] > 0) { iLabels.push(k); iData.push(iCounts[k]); iColors.push(colorMap[k]); }
             });
 
-            if(charts.incident) charts.incident.destroy();
+            if (charts.incident) charts.incident.destroy();
             charts.incident = new Chart(document.getElementById('incidentChart').getContext('2d'), {
                 type: 'doughnut',
                 data: { labels: iLabels.length ? iLabels : ['No Incidents'], datasets: [{ data: iData.length ? iData : [1], backgroundColor: iColors.length ? iColors : ['#E2E8F0'], borderWidth: 0 }] },
                 options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
             });
 
-            // Chart 3: Attendance (O(N) single-pass lookup)
-            const validEmpIds = new Set(
-                db.employees
-                    .filter(emp => activeSite === "All" || emp.dutyPost === activeSite)
-                    .map(emp => emp.id)
-            );
-            const attCounts = new Array(7).fill(0);
-            const seenPerDay = Array.from({ length: 7 }, () => new Set());
-
-            db.attendance.forEach(log => {
-                if (!validEmpIds.has(log.empId)) return;
-                const idx = past7Days.indexOf(log.date);
-                if (idx !== -1 && !seenPerDay[idx].has(log.empId)) {
-                    seenPerDay[idx].add(log.empId);
-                    attCounts[idx]++;
-                }
+            // Chart 3: Attendance (Last 7 Days)
+            let attCounts = new Array(7).fill(0);
+            siteEmployees.forEach(emp => {
+                past7Days.forEach((dateStr, index) => {
+                    const hasLog = db.attendance.some(log => getRecordYmd(log.date) === dateStr && log.empId === emp.id);
+                    if (hasLog) attCounts[index]++;
+                });
             });
 
-            if(charts.attendance) charts.attendance.destroy();
+            if (charts.attendance) charts.attendance.destroy();
             charts.attendance = new Chart(document.getElementById('attendanceChart').getContext('2d'), {
                 type: 'bar',
                 data: {
@@ -1312,81 +1583,15 @@
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
             });
         }
-
-        // ==========================================
-        // CLIENT COMPLAINT SUBMISSION -> MAIN SYSTEM
-        // ==========================================
-        const complaintModal = document.getElementById('complaintModal');
-
-        document.getElementById('openComplaintModalBtn').addEventListener('click', () => {
-            document.getElementById('clientComplaintForm').reset();
-
-            if (window.clientProfile) {
-                document.getElementById('cCompReporter').value = window.clientProfile.contactPerson || '';
-                document.getElementById('compSiteGroup').style.display = 'none';
-                document.getElementById('cCompSite').required = false;
-            } else {
-                const selectedSite = document.getElementById('siteFilter').value;
-                document.getElementById('compSiteGroup').style.display = 'block';
-                document.getElementById('cCompSite').required = true;
-                document.getElementById('cCompSite').value = selectedSite !== 'All' ? selectedSite : '';
-            }
-            complaintModal.style.display = 'block';
-        });
-
-        const closeCompModal = () => { complaintModal.style.display = 'none'; };
-        document.getElementById('closeComplaintModal').addEventListener('click', closeCompModal);
-        document.getElementById('cancelComplaintBtn').addEventListener('click', closeCompModal);
-        window.addEventListener('click', (e) => { if (e.target === complaintModal) closeCompModal(); });
-
-        document.getElementById('clientComplaintForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('submitComplaintBtn');
-            const originalHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
-
-            try {
-                const now = new Date();
-                const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-                const siteName = window.clientProfile
-                    ? window.clientProfile.name
-                    : (document.getElementById('cCompSite').value.trim() || document.getElementById('siteFilter').value);
-
-                const compId = "CMP-" + Date.now().toString().slice(-6);
-                const payload = {
-                    id: compId,
-                    date: localIso,
-                    client: siteName,
-                    category: document.getElementById('cCompCategory').value,
-                    priority: document.getElementById('cCompPriority').value,
-                    reporter: document.getElementById('cCompReporter').value.trim(),
-                    status: "Open",
-                    description: document.getElementById('cCompDescription').value.trim(),
-                    resolution: "",
-                    timestamp: Date.now()
-                };
-
-                await setDoc(doc(firestore, "complaints", compId), payload);
-                closeCompModal();
-                alert(`Complaint ${compId} submitted. DKB Anchor management has been notified.`);
-            } catch (err) {
-                console.error("Complaint submission failed:", err);
-                alert("Failed to submit complaint: " + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
-            }
-        });
     </script>
     <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then((reg) => console.log('Service Worker registered:', reg.scope))
-                    .catch((err) => console.log('Service Worker registration failed:', err));
-            });
-        }
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then((reg) => console.log('Service Worker registered:', reg.scope))
+                .catch((err) => console.log('Service Worker registration failed:', err));
+        });
+    }
     </script>
 </body>
 </html>
