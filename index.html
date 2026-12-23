@@ -474,9 +474,9 @@
 
     <!-- FIREBASE AND APP LOGIC -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
-        import { initializeFirestore, persistentLocalCache, collection, onSnapshot, query, where, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, query, where, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 
         // FIREBASE CONFIGURATION
         const firebaseConfig = {
@@ -490,16 +490,19 @@
 
         const app = initializeApp(firebaseConfig);
         const firestore = initializeFirestore(app, {
-            localCache: persistentLocalCache()
+            localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
         });
         const auth = getAuth(app);
 
         // LOCAL STATE
         window.clientProfile = null; 
+        window.pendingSwReload = false;
         const db = { attendance: [], observations: [], incidents: [], employees: [], feedback: [] };
         const fetchedHistoricalMonths = new Set();
         let charts = { patrol: null, incident: null, attendance: null };
-        let syncUnsubscribers = []; 
+        let syncUnsubscribers = [];
+        let userProfileUnsub = null;
+        let lastActiveDateStr = "";
 
         // ==========================================
         // SECURITY & DATE HELPERS
@@ -615,6 +618,7 @@
         // ON-DEMAND HISTORICAL FETCH FOR OLDER MONTHS
         async function ensureHistoricalMonth(collectionName, monthStr) {
             if (!monthStr) return;
+            if (window.clientProfile && collectionName !== 'attendance') return; // Already synced for this site
             const key = `${collectionName}:${monthStr}`;
             if (fetchedHistoricalMonths.has(key)) return;
             fetchedHistoricalMonths.add(key);
@@ -643,6 +647,41 @@
                 console.warn(`Historical fetch skipped for ${key}:`, err);
             }
         }
+
+        // AUTOMATIC MIDNIGHT ROLLOVER FOR ALWAYS-ON SCREENS
+        function checkDayRollover() {
+            const nowDateStr = getLocalDateStr();
+            if (!lastActiveDateStr) {
+                lastActiveDateStr = nowDateStr;
+                return;
+            }
+            if (nowDateStr !== lastActiveDateStr) {
+                const prevMonthStr = lastActiveDateStr.slice(0, 7);
+                const newMonthStr = nowDateStr.slice(0, 7);
+
+                if (document.getElementById('attendanceDate').value === lastActiveDateStr) {
+                    document.getElementById('attendanceDate').value = nowDateStr;
+                }
+                if (document.getElementById('attendanceMonthExport').value === prevMonthStr) {
+                    document.getElementById('attendanceMonthExport').value = newMonthStr;
+                }
+                if (document.getElementById('patrolMonthFilter').value === prevMonthStr) {
+                    document.getElementById('patrolMonthFilter').value = newMonthStr;
+                }
+                if (document.getElementById('incidentMonthFilter').value === prevMonthStr) {
+                    document.getElementById('incidentMonthFilter').value = newMonthStr;
+                }
+
+                lastActiveDateStr = nowDateStr;
+                debouncedRenderUI();
+            }
+        }
+
+        lastActiveDateStr = getLocalDateStr();
+        setInterval(checkDayRollover, 60 * 1000);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') checkDayRollover();
+        });
 
         // FILTERS SETUP
         const currentMonthStr = getLocalMonthStr();
@@ -733,6 +772,11 @@
                 document.getElementById('feedbackMessage').value = "";
                 document.getElementById('feedbackType').value = "Complaint";
                 document.getElementById('feedbackPriority').value = "Normal";
+
+                if (window.pendingSwReload) {
+                    window.location.reload();
+                    return;
+                }
 
                 successBanner.style.display = 'flex';
                 setTimeout(() => { successBanner.style.display = 'none'; }, 5000);
@@ -1169,11 +1213,16 @@
             generatePDF(`Feedback & Complaints - ${activeSite}`, columns, rows, `Client_Feedback_${activeSite.replace(/\s+/g, '_')}.pdf`);
         });
 
-        // AUTHENTICATION FLOW
-        onAuthStateChanged(auth, async (user) => {
+        // REAL-TIME AUTHENTICATION & CLIENT PROFILE SYNC
+        onAuthStateChanged(auth, (user) => {
             const loginBtn = document.getElementById('loginBtn');
             const loginContainer = document.getElementById('login-container');
             const appContainer = document.getElementById('app-container');
+
+            if (userProfileUnsub) {
+                userProfileUnsub();
+                userProfileUnsub = null;
+            }
 
             if (user) {
                 if (loginBtn) {
@@ -1181,13 +1230,13 @@
                     loginBtn.innerText = "Loading Secure Portal...";
                 }
 
-                try {
-                    const clientsQ = query(collection(firestore, "users"), where("email", "==", user.email));
-                    const clientSnap = await getDocs(clientsQ);
+                let isInitialReveal = true;
+                const userDocRef = doc(firestore, "users", user.uid);
 
-                    if (!clientSnap.empty) {
-                        const portalUser = clientSnap.docs[0].data();
-                        
+                userProfileUnsub = onSnapshot(userDocRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const portalUser = docSnap.data();
+
                         if (portalUser.role === "Client" && portalUser.clientSite) {
                             window.clientProfile = { name: portalUser.clientSite, contactPerson: portalUser.name };
                             document.getElementById('siteFilter').style.display = 'none';
@@ -1198,7 +1247,7 @@
                             document.getElementById('feedbackSiteInput').style.display = 'block';
                             document.getElementById('feedbackSiteSelect').style.display = 'none';
                         } else {
-                            window.clientProfile = null; 
+                            window.clientProfile = null;
                             document.getElementById('siteFilter').style.display = 'block';
                             document.getElementById('clientNameDisplay').style.display = 'none';
 
@@ -1206,7 +1255,7 @@
                             document.getElementById('feedbackSiteSelect').style.display = 'block';
                         }
                     } else {
-                        window.clientProfile = null; 
+                        window.clientProfile = null;
                         document.getElementById('siteFilter').style.display = 'block';
                         document.getElementById('clientNameDisplay').style.display = 'none';
 
@@ -1214,21 +1263,25 @@
                         document.getElementById('feedbackSiteSelect').style.display = 'block';
                     }
 
-                    loginContainer.style.opacity = '0';
-                    setTimeout(() => {
-                        loginContainer.style.display = 'none';
-                        appContainer.style.display = 'flex';
-                    }, 300);
+                    if (isInitialReveal) {
+                        isInitialReveal = false;
+                        loginContainer.style.opacity = '0';
+                        setTimeout(() => {
+                            loginContainer.style.display = 'none';
+                            appContainer.style.display = 'flex';
+                        }, 300);
 
-                    document.getElementById('global-loader').style.display = 'flex';
-                    document.getElementById('global-loader').style.opacity = '1';
-                    startSync();
-
-                } catch(err) {
+                        document.getElementById('global-loader').style.display = 'flex';
+                        document.getElementById('global-loader').style.opacity = '1';
+                        startSync();
+                    } else {
+                        startSync();
+                    }
+                }, (err) => {
                     console.error("Verification failed:", err);
-                    alert("Error verifying client identity.");
+                    alert("Error verifying client identity: " + err.code);
                     signOut(auth);
-                }
+                });
             } else {
                 loginContainer.style.opacity = '1';
                 loginContainer.style.display = 'flex';
@@ -1263,10 +1316,12 @@
 
         document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
 
-        // REAL-TIME DATA SYNC
+        // REAL-TIME DATA SYNC (SITE-SCOPED FOR CLIENTS)
         function startSync() {
             syncUnsubscribers.forEach(unsub => unsub());
             syncUnsubscribers = [];
+
+            const clientSite = window.clientProfile ? window.clientProfile.name : null;
 
             const cutoffDate = new Date();
             cutoffDate.setDate(cutoffDate.getDate() - 60);
@@ -1274,17 +1329,31 @@
             const cutoffYmd = getLocalDateStr(cutoffDate);
             const yearStartIso = new Date(new Date().getFullYear(), 0, 1).toISOString();
 
-            const empQuery = collection(firestore, "employees");
-            const obsQuery = query(collection(firestore, "observations"), where("date", ">=", cutoffIso));
-            const incQuery = query(collection(firestore, "incidents"), where("date", ">=", yearStartIso));
-            const attQuery = query(collection(firestore, "attendance"), where("date", ">=", cutoffYmd));
-            const fbQuery = collection(firestore, "client_feedback");
+            const empQuery = clientSite
+                ? query(collection(firestore, "employees"), where("dutyPost", "==", clientSite))
+                : collection(firestore, "employees");
 
-            syncUnsubscribers.push(onSnapshot(empQuery, snap => { db.employees = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }));
-            syncUnsubscribers.push(onSnapshot(obsQuery, snap => { db.observations = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }));
-            syncUnsubscribers.push(onSnapshot(incQuery, snap => { db.incidents = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }));
-            syncUnsubscribers.push(onSnapshot(attQuery, snap => { db.attendance = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }));
-            syncUnsubscribers.push(onSnapshot(fbQuery, snap => { db.feedback = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }));
+            const obsQuery = clientSite
+                ? query(collection(firestore, "observations"), where("site", "==", clientSite))
+                : query(collection(firestore, "observations"), where("date", ">=", cutoffIso));
+
+            const incQuery = clientSite
+                ? query(collection(firestore, "incidents"), where("location", "==", clientSite))
+                : query(collection(firestore, "incidents"), where("date", ">=", yearStartIso));
+
+            const attQuery = query(collection(firestore, "attendance"), where("date", ">=", cutoffYmd));
+
+            const fbQuery = clientSite
+                ? query(collection(firestore, "client_feedback"), where("site", "==", clientSite))
+                : collection(firestore, "client_feedback");
+
+            const onSyncErr = (name) => (err) => console.error(`Client Portal sync error on ${name}:`, err.code, err.message);
+
+            syncUnsubscribers.push(onSnapshot(empQuery, snap => { db.employees = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }, onSyncErr("employees")));
+            syncUnsubscribers.push(onSnapshot(obsQuery, snap => { db.observations = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }, onSyncErr("observations")));
+            syncUnsubscribers.push(onSnapshot(incQuery, snap => { db.incidents = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }, onSyncErr("incidents")));
+            syncUnsubscribers.push(onSnapshot(attQuery, snap => { db.attendance = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }, onSyncErr("attendance")));
+            syncUnsubscribers.push(onSnapshot(fbQuery, snap => { db.feedback = snap.docs.map(d => ({ id: d.id, ...d.data() })); debouncedRenderUI(); }, onSyncErr("client_feedback")));
         }
 
         function extractAvailableSites() {
@@ -1307,7 +1376,6 @@
             });
             if (currentVal && Array.from(filter.options).some(o => o.value === currentVal)) filter.value = currentVal;
 
-            // Keep feedback site dropdown synchronized for multi-site accounts
             const fbSelect = document.getElementById('feedbackSiteSelect');
             const prevFbSite = fbSelect.value;
             fbSelect.innerHTML = '<option value="">-- Select Site --</option>';
@@ -1584,11 +1652,47 @@
             });
         }
     </script>
+
+    <!-- AUTOMATIC PWA SERVICE WORKER UPDATE CONTROLLER -->
     <script>
     if ('serviceWorker' in navigator) {
+        let refreshing = false;
+
+        function hasUnsavedFormDraft() {
+            const subj = (document.getElementById('feedbackSubject')?.value || '').trim();
+            const msg = (document.getElementById('feedbackMessage')?.value || '').trim();
+            return subj.length > 0 || msg.length > 0;
+        }
+
+        // Reload once when a new Service Worker takes control
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (refreshing) return;
+            if (hasUnsavedFormDraft()) {
+                window.pendingSwReload = true;
+                return;
+            }
+            refreshing = true;
+            window.location.reload();
+        });
+
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js')
-                .then((reg) => console.log('Service Worker registered:', reg.scope))
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                .then((reg) => {
+                    // Check immediately on load
+                    reg.update().catch(() => {});
+
+                    // Check whenever client returns to the app or switches tabs
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'visible') {
+                            reg.update().catch(() => {});
+                        }
+                    });
+
+                    // Poll every 5 minutes for background deployments
+                    setInterval(() => {
+                        reg.update().catch(() => {});
+                    }, 5 * 60 * 1000);
+                })
                 .catch((err) => console.log('Service Worker registration failed:', err));
         });
     }
